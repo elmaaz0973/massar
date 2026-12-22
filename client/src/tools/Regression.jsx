@@ -62,7 +62,7 @@ export default function Regression() {
         <>
           <div className="box">
             <p>معادلة خط الانحدار: <b dir="ltr">ŷ = {f(model.slope)}x {model.intercept < 0 ? '−' : '+'} {f(Math.abs(model.intercept))}</b></p>
-            <p>معامل الارتباط: <b dir="ltr">r = {f(model.r)}</b> · معامل التحديد: <b dir="ltr">R² = {f(model.r2)}</b> · عدد النقاط: <b>{model.n}</b></p>
+            <p>معامل الارتباط: <b dir="ltr">r = {f(model.r)}</b> - معامل التحديد: <b dir="ltr">R² = {f(model.r2)}</b> - عدد النقاط: <b>{model.n}</b></p>
             <p>التفسير: {describeCorrelation(model.r)}.{model.r2 !== null && ` يفسّر الخط حوالي ${Math.round(model.r2 * 100)}% من تغيّر y.`}</p>
           </div>
           <label className="field inline">تنبؤ: عند x =

@@ -5,7 +5,7 @@ a { color: var(--accent-text); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .container { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
 main.container { padding-top: 24px; padding-bottom: 48px; min-height: 70vh; position: relative; z-index: 1; }
-main.container.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; margin-top: 24px; margin-bottom: 40px; padding: 28px clamp(16px, 4vw, 36px) 40px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+main.container.panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; margin-top: 24px; margin-bottom: 40px; padding: 28px clamp(16px, 4vw, 36px) 40px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); }
 .container { max-width: 1100px; }
 
 .navbar { background: var(--header-bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 24px rgba(5,12,35,.12); }
@@ -27,17 +27,17 @@ main.container.panel { background: var(--surface); border: 1px solid var(--borde
 .theme-btn.blue { background: linear-gradient(135deg, #2d324d, #1b2a68 60%, #4d8fe8); }
 .theme-btn.purple { background: linear-gradient(135deg, #34264f, #4e2371 60%, #9b75e8); }
 .theme-btn.teal { background: linear-gradient(135deg, #203d49, #1b5a68 60%, #39aeb5); }
-.theme-btn.cyan { background: linear-gradient(135deg, #24475f, #247f91 60%, #43b9d0); }
+.theme-btn.orange { background: linear-gradient(135deg, #4a2c1c, #8f3d12 60%, #fb923c); }
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
-.hero { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 28px 24px 36px; text-align: center; margin-bottom: 32px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+.hero { position: relative; background: var(--card-bg); border: 1px solid var(--border); border-radius: 24px; padding: 28px 24px 36px; text-align: center; margin-bottom: 32px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); }
 .hero-logo { width: min(260px, 60%); height: auto; display: block; margin: 0 auto 8px; filter: drop-shadow(0 8px 18px rgba(20,30,90,.25)); }
 main.bare > h2 { color: var(--text); text-shadow: var(--text-shadow); }
 .hero h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2.2rem); }
 .hero p { margin: 0; color: var(--muted); }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); transition: transform .2s, border-color .2s; display: flex; flex-direction: column; gap: 4px; }
+.card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 20px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); transition: transform .2s, border-color .2s; display: flex; flex-direction: column; gap: 4px; }
 .card.disabled { opacity: .65; }
 .card h3 { margin: 0; }
 .subject { color: var(--accent-text); font-weight: 700; margin: 0 0 4px; }
@@ -49,7 +49,7 @@ main.bare > h2 { color: var(--text); text-shadow: var(--text-shadow); }
 
 .crumbs { color: var(--muted); font-size: .9rem; }
 .term { margin-top: 32px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
-.unit { scroll-margin-top: 84px; background: var(--surface-solid); border: 1px solid var(--border); border-radius: var(--radius); margin: 12px 0; padding: 4px 16px; }
+.unit { scroll-margin-top: 84px; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); margin: 12px 0; padding: 4px 16px; }
 .unit summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
 .num, .lnum { display: inline-block; min-width: 2em; text-align: center; background: var(--soft); color: var(--accent-text); border-radius: 6px; padding: 0 6px; font-size: .85em; }
 .lessons { list-style: none; margin: 0; padding: 0 0 10px; }
@@ -60,7 +60,9 @@ main.bare > h2 { color: var(--text); text-shadow: var(--text-shadow); }
 .state.error { color: var(--danger); }
 .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); }
 
-.footer { position: relative; z-index: 1; border-top: 1px solid var(--border); background: var(--header-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 24px 0; text-align: center; font-size: .9rem; }
+
+.footer { position: relative; z-index: 1; border-top: 1px solid var(--border); background: var(--header-bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 16px 16px; text-align: center; }
+.footer-credit { margin: 0; font-size: .78rem; letter-spacing: .04em; color: var(--muted); font-weight: 500; }
 
 /* ---------- Markdown ---------- */
 .prose { font-size: 1.05rem; }
@@ -72,11 +74,21 @@ main.bare > h2 { color: var(--text); text-shadow: var(--text-shadow); }
 .prose pre code { background: none; padding: 0; color: inherit; }
 .prose blockquote { margin: 1rem 0; padding: 8px 16px; border-inline-start: 4px solid var(--accent-text); background: var(--soft); border-radius: 8px; }
 .prose blockquote p { margin: 4px 0; }
-.table-wrap { overflow-x: auto; margin: 1rem 0; }
-.prose table { border-collapse: collapse; width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; position: relative;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong, #b8c6e0) transparent; }
+.table-wrap::-webkit-scrollbar { height: 8px; }
+.table-wrap::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 99px; }
+.table-wrap::-webkit-scrollbar-thumb { background: var(--line-strong, #b8c6e0); border-radius: 99px; }
+/* جداول الشرح: أقل عرض يخلي الأعمدة مقروءة على الموبايل، والغلاف بيسحب بدل ما يضغط الأعمدة */
+.prose table { border-collapse: collapse; width: 100%; min-width: 620px; }
+.prose th, .prose td { word-break: normal; overflow-wrap: break-word; hyphens: none; }
+@media (max-width: 720px) {
+  .table-wrap { padding-bottom: 6px; }
+  .table-wrap::after { content: ''; position: sticky; right: 0; float: right; width: 18px; height: 1px; }
+}
 .prose th, .prose td { border: 1px solid var(--border); padding: 8px 12px; text-align: center; }
 .prose th { background: var(--soft); }
-.prose details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 16px; margin: 1rem 0; }
+.prose details { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 16px; margin: 1rem 0; }
 .prose summary { cursor: pointer; font-weight: 700; }
 
 /* ---------- Admin ---------- */
@@ -112,10 +124,25 @@ button.btn:disabled { opacity: .5; cursor: not-allowed; }
 
 /* ---------- Quiz ---------- */
 .quiz { margin-top: 40px; padding-top: 8px; border-top: 2px solid var(--border); }
-.q { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-solid); padding: 12px 16px; margin: 14px 0; }
-.q legend { font-weight: 700; padding: 0 6px; }
-.opt { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; }
-.opt:hover { background: var(--soft); }
+.q { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-solid); padding: 16px; margin: 16px 0; }
+.q.is-locked .q-opts { pointer-events: none; }
+/* الرأس في التدفق الطبيعي فوق صندوق الخيارات — مهما طال عنوان السؤال */
+.q-head { margin: 0 0 14px; font-weight: 700; font-size: 1.02rem; line-height: 1.9; }
+.q-opts { display: grid; gap: 10px; }
+/* رأس السؤال: رقم في عمود ثابت والنص في عموده — مايلتفش حوالين الرقم */
+.q-head { display: flex; align-items: baseline; gap: 10px; }
+.q-head .q-num { flex: none; display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 9px; background: var(--soft); color: var(--accent-text); font-weight: 800; font-size: .92rem; direction: ltr; unicode-bidi: isolate; }
+.q-head .q-text { flex: 1 1 auto; min-width: 0; }
+
+/* خيارات الإجابة: دايرة واضحة، الصف كله قابل للضغط، وحالة مختارة بالوان الثيم */
+.opt { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: transparent; cursor: pointer; transition: background .15s, border-color .15s; }
+.opt:hover { background: var(--soft); border-color: var(--accent-text); }
+.opt:focus-within { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.opt input[type='radio'] { appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--muted); border-radius: 50%; background: transparent; display: grid; place-items: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.opt input[type='radio']::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--primary-ink); transform: scale(0); transition: transform .15s; }
+.opt input[type='radio']:checked { border-color: var(--btn-a); background: var(--btn-a); }
+.opt input[type='radio']:checked::before { transform: scale(1); }
+.opt:has(input[type='radio']:checked) { border-color: var(--accent-text); background: var(--soft); }
 .opt.right { background: rgba(26,143,74,.14); border-color: #1a8f4a; }
 .opt.wrong { background: rgba(211,51,51,.12); border-color: #d33; }
 .feedback { margin: 6px 0 2px; font-size: .95rem; }
@@ -186,3 +213,131 @@ button.btn:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 800px) { .editor-split { grid-template-columns: 1fr; } .attempts { columns: 1; } }
 
 .source-note { color: var(--muted); font-size: .9rem; font-weight: 600; }
+
+/* ---------- شريط التنقل على الموبايل: يلتف على سطرين بدل ما الرابط الجديد يتقطع ----------
+   theme.css بيخلي شريط الروابط سطر واحد بيتزحلق أفقياً؛ مع زيادة «المسار» بيبقى آخر
+   رابط خارج الشاشة، فبنسمح بالالتفاف بنفس المقاسات الموجودة بدون تصغير إضافي. */
+@media (max-width: 720px) {
+  .navbar .navbar-inner > nav:not(.account) {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    justify-content: center;
+    row-gap: 2px;
+  }
+}
+
+/* ---------- الأسئلة المقالية في الكويز ---------- */
+.essays { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); }
+.essays h3 { margin: 0 0 6px; }
+.essays > .muted { margin: 0 0 16px; font-size: .88rem; line-height: 1.9; }
+.essay-q { margin-bottom: 20px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-solid); }
+.essay-prompt { margin: 0 0 10px; font-weight: 700; line-height: 1.85; }
+.essay-q textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-family: inherit; font-size: .95rem; line-height: 1.9; resize: vertical; margin-bottom: 10px; }
+.essay-q textarea:focus { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.essay-model { margin-top: 12px; padding: 12px; border: 1px solid rgba(26, 143, 74, .3); border-radius: 12px; background: rgba(26, 143, 74, .06); }
+.essay-model-label { margin: 0 0 6px; font-size: .78rem; font-weight: 800; color: var(--ok); }
+.essay-model p { margin: 0 0 8px; font-size: .92rem; line-height: 1.95; }
+.essay-model ul { margin: 0 0 10px; padding-inline-start: 18px; font-size: .85rem; line-height: 1.85; color: var(--muted); }
+.essay-marks { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.essay-marks .muted { font-size: .8rem; }
+.essay-mark { font-family: inherit; font-size: .8rem; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.essay-mark.active { border-color: var(--accent-text); color: var(--accent-text); font-weight: 700; background: var(--soft); }
+
+/* ---------- شريط أقسام المسار تحت الهيدر (الرئيسية) ----------
+   شريط هادي: لابل صغير، لون باهت، بدون حدود أو ظل أو حاوية، سطر واحد بيتحرك أفقيًا.
+   العنصر النشط وحده بياخد لون الثيم كبلوك ممتلئ، والكل حبّة دائرية (دائري). */
+.sec-strip { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  width: var(--vw-c, 100%); max-width: var(--vw-c, 100%); margin-inline: calc(50% - var(--vw-c, 100%) / 2); padding: 6px 16px 8px;
+  justify-content: flex-start;
+  position: sticky; top: var(--nav-h, 0px); z-index: 45; border-radius: 0;
+  background: var(--surface-solid);
+  border: 0; box-shadow: none; }
+.sec-strip::-webkit-scrollbar { display: none; }
+/* الشريط ملزوق في الهيدر — مفيش فراغ ولا شريط بلون مختلف بينهم */
+main:has(> .sec-strip) { margin-top: 0; padding-top: 0; }
+main:has(> .sec-strip) > .sec-strip { padding-top: 10px; border-radius: 0; }
+/* أي صفحة فيها الشريط: مفيش فراغ بين الهيدر والشريط على أي عرض */
+main.container:has(.sec-strip) { margin-top: 0; padding-top: 0; }
+@media (max-width: 720px) {
+  main.container:has(.sec-strip) { border-top: 0; border-radius: 0 0 16px 16px; }
+}
+.sec-pill { flex: 0 0 auto; white-space: nowrap; font-size: .78rem; font-weight: 700;
+  color: var(--muted); padding: 5px 13px; border-radius: 999px; line-height: 1.6; }
+.sec-pill:hover { color: var(--text); text-decoration: none; }
+.sec-pill.active { background: var(--btn-grad); color: #fff; }
+
+/* أرقام الدروس (1-2) لازم تفضل بترتيبها اللاتيني جوه النص العربي */
+.lnum, .num { display: inline-block; direction: ltr; unicode-bidi: isolate; }
+
+/* الشريط في الرئيسية: ما يقصّش أول أو آخر زر، وفيه إشارة إنه بيتسحب */
+.sec-strip { padding-inline: 22px; scroll-padding-inline: 22px; }
+.sec-strip::after {
+  content: ''; position: sticky; inset-inline-end: 0; flex: 0 0 24px; margin-inline-start: -24px;
+  background: linear-gradient(to left, var(--surface-solid), transparent);
+  pointer-events: none;
+}
+
+/* بانر الامتحان في الرئيسية — مكانه هنا لأن الرئيسية ما بتحمّلش learn.css */
+.exam-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 14px 18px; margin: 8px 0 18px; }
+.exam-eyebrow { margin: 0 0 4px; font-size: .8rem; font-weight: 800; color: var(--accent-text); letter-spacing: .02em; }
+.exam-title { margin: 0 0 4px; font-size: 1.08rem; line-height: 1.5; }
+.exam-sub { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.exam-btn { margin: 0; }
+
+@media (max-width: 720px) {
+  .exam-banner { padding: 10px 12px; margin: 4px 0 12px; gap: 8px; }
+  .exam-eyebrow { margin: 0 0 2px; }
+  .exam-title { font-size: .98rem; margin: 0 0 2px; line-height: 1.4; }
+  .exam-sub { font-size: .84rem; line-height: 1.4; }
+  .exam-btn { width: 100%; justify-content: center; padding: 8px 12px; }
+}
+
+@media (max-width: 480px) {
+  main .hero { padding-bottom: 14px; margin-bottom: 10px; }
+  main .exam-banner { padding: 10px 12px; margin: 2px 0 10px; }
+  main .exam-title { font-size: .96rem; line-height: 1.35; }
+  main .exam-btn { padding: 7px 12px; }
+}
+
+/* شريط أسماء الأقسام — نص بس، شريط تاني تحت الهيدر بعرضه، بيتحرك لوحده على الموبايل */
+.sg-strip { list-style: none; margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; -ms-overflow-style: none; position: fixed; top: var(--nav-h, 68px);
+  left: 0; right: 0; z-index: 40;
+  background: color-mix(in srgb, var(--surface-solid) 80%, #000 20%);
+  border-bottom: 1px solid var(--border); }
+.sg-strip::-webkit-scrollbar { display: none; }
+.sg-spacer { height: var(--strip-h, 40px); }
+.sg-inner { display: flex; flex-wrap: nowrap; align-items: center; gap: 18px;
+  width: max-content; padding: 9px 16px; margin: 0 auto; max-width: 1024px; }
+.sg-strip > li, .sg-inner > li { display: flex; flex: 0 0 auto; }
+.sg-item { display: inline-flex; align-items: center; padding: 1px 0; border: 0; background: none;
+  color: var(--text); cursor: pointer; text-decoration: none; font: inherit; opacity: .78;
+  transition: opacity .15s, color .15s; }
+.sg-item:hover, .sg-item.is-active { opacity: 1; color: var(--accent-text, #2447c7); }
+.sg-label { font-size: 12px; line-height: 1.3; font-weight: 700; white-space: nowrap; }
+@media (min-width: 720px) {
+  /* على الشاشات الواسعة الثمانية بيسعوا: مفيش نسخة تانية ومفيش حركة */
+  .sg-inner > li[aria-hidden='true'] { display: none; }
+  .sg-strip { overflow: hidden; }
+  .sg-inner { gap: 30px; padding: 11px 16px; justify-content: center; }
+  .sg-label { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-strip { scroll-behavior: auto; }
+}
+
+/* صفحات المحتوى الثابت: عن الموقع وسياسة الخصوصية */
+.page-doc { max-width: 760px; margin: 0 auto; }
+.page-doc h1 { font-size: 1.6rem; margin: 0 0 14px; }
+.page-doc .card { display: block; padding: 22px; }
+.page-doc h2 { font-size: 1.05rem; margin: 18px 0 6px; }
+.page-doc p, .page-doc li { line-height: 1.85; }
+.page-doc ul { padding-inline-start: 20px; margin: 6px 0; }
+.footer-links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 0 0 8px; }
+.footer-links a { color: var(--muted); font-size: .82rem; text-decoration: none; }
+.footer-links a:hover { color: var(--text); }
+
+/* حالة هادية بدل رسالة خطأ حمرا في الرئيسية */
+.quiet-state { text-align: center; padding: 22px 16px; border: 1px dashed var(--border); border-radius: 16px; margin: 6px 0 18px; }
+.quiet-state p { margin: 0 0 12px; color: var(--muted); }

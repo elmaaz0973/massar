@@ -13,7 +13,7 @@ import Stage from '../src/models/Stage.js';
 import Lesson from '../src/models/Lesson.js';
 import Quiz from '../src/models/Quiz.js';
 import { parseLessonFile } from './parseLessonFile.js';
-import { validateQuiz } from '../src/lib/validate.js';
+import { validateQuiz, validateEssays } from '../src/lib/validate.js';
 
 const force = process.argv.includes('--force');
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'content');
@@ -38,10 +38,13 @@ async function importQuiz(stage, dir, file) {
   if (!lesson) { console.warn(`! درس غير موجود للكويز: ${stage.slug}/${slug}`); stats.problems++; return; }
   if (!force && (await Quiz.exists({ lesson: lesson._id }))) { console.log(`- تخطّي (له كويز): ${stage.slug}/${slug}`); stats.skipped++; return; }
 
-  const { error, value } = validateQuiz(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8')).questions);
+  const raw = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8'));
+  const { error, value } = validateQuiz(raw.questions);
   if (error) { console.warn(`! كويز غير صالح ${stage.slug}/${slug}: ${error}`); stats.problems++; return; }
-  await Quiz.findOneAndUpdate({ lesson: lesson._id }, { questions: value }, { upsert: true });
-  console.log(`✓ كويز ${stage.slug}/${slug} (${value.length} أسئلة)`);
+  const essays = validateEssays(raw.essays);
+  if (essays.error) { console.warn(`! مقالي غير صالح ${stage.slug}/${slug}: ${essays.error}`); stats.problems++; return; }
+  await Quiz.findOneAndUpdate({ lesson: lesson._id }, { questions: value, essays: essays.value }, { upsert: true });
+  console.log(`✓ كويز ${stage.slug}/${slug} (${value.length} أسئلة، ${essays.value.length} مقالي)`);
   stats.quizzes++;
 }
 

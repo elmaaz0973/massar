@@ -9,6 +9,8 @@ const schema = new mongoose.Schema(
     correct: { type: Number, required: true },
     total: { type: Number, required: true },
     percent: { type: Number, required: true },
+    // الإجابات اللي الطالب اختارها: من غيرها النتيجة مش قابلة للمراجعة ولا للتصحيح
+    answers: { type: [{ id: String, choice: Number }], default: [] },
   },
   { timestamps: true }
 );

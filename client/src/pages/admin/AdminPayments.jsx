@@ -23,9 +23,9 @@ function List() {
       {data.length === 0 && <p className="state">لا توجد طلبات قيد المراجعة.</p>}
       {data.map((p) => (
         <div key={p.id} className="box">
-          <b>{p.user?.name || '—'}</b> · {p.user?.email}<br />
-          المبلغ: {p.amount} جنيه · رقم العملية: <b dir="ltr">{p.reference}</b><br />
-          صاحب التحويل: {p.payerName}{p.payerPhone ? ` · ${p.payerPhone}` : ''} · <span className="muted">{new Date(p.createdAt).toLocaleString('ar-EG')}</span>
+          <b>{p.user?.name || '—'}</b> - {p.user?.email}<br />
+          المبلغ: {p.amount} جنيه - رقم العملية: <b dir="ltr">{p.reference}</b><br />
+          صاحب التحويل: {p.payerName}{p.payerPhone ? ` - ${p.payerPhone}` : ''} - <span className="muted">{new Date(p.createdAt).toLocaleString('ar-EG')}</span>
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
             <button className="btn" onClick={() => review(p.id, 'approve')}>قبول وفتح البنك</button>
             <button className="btn ghost" onClick={() => review(p.id, 'reject')}>رفض</button>

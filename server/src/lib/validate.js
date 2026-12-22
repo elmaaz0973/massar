@@ -13,6 +13,24 @@ export function validateRegistration(body = {}) {
   return { value: { name, email, password } };
 }
 
+export function validateEssays(essays) {
+  if (essays === undefined) return { value: [] };
+  if (!Array.isArray(essays) || essays.length > 20) return { error: 'الأسئلة المقالية يجب أن تكون قائمة (حتى 20 سؤالاً)' };
+  const clean = [];
+  for (const [i, q] of essays.entries()) {
+    const n = i + 1;
+    const prompt = str(q?.prompt);
+    if (!prompt || prompt.length > 500) return { error: `المقالي ${n}: نص السؤال مطلوب (حتى 500 حرف)` };
+    const modelAnswer = str(q?.modelAnswer);
+    if (!modelAnswer || modelAnswer.length > 3000) return { error: `المقالي ${n}: الإجابة النموذجية مطلوبة (حتى 3000 حرف)` };
+    const keyPoints = Array.isArray(q?.keyPoints) ? q.keyPoints.map(str).filter(Boolean).slice(0, 8) : [];
+    const source = str(q?.source);
+    if (source.length > 100) return { error: `المقالي ${n}: المرجع طويل جداً` };
+    clean.push({ prompt, modelAnswer, keyPoints, source });
+  }
+  return { value: clean };
+}
+
 export function validateQuiz(questions) {
   if (!Array.isArray(questions) || questions.length < 1 || questions.length > 30) {
     return { error: 'عدد الأسئلة يجب أن يكون بين 1 و30' };

@@ -56,8 +56,8 @@ export default function ColorBits() {
         </label>
       </div>
       <p className="box">
-        عدد pixels: <b dir="ltr">{(size.w * size.h).toLocaleString('en')}</b> ·
-        عدد المستويات الممكنة لكل pixel: <b dir="ltr">{colorCount(size.bits).toLocaleString('en')}</b> ·
+        عدد pixels: <b dir="ltr">{(size.w * size.h).toLocaleString('en')}</b> -
+        عدد المستويات الممكنة لكل pixel: <b dir="ltr">{colorCount(size.bits).toLocaleString('en')}</b> -
         حجم بيانات الصورة: <b dir="ltr">{(size.w * size.h * size.bits).toLocaleString('en')} bit</b>
       </p>
       <p className="muted">حجم بيانات الصورة [bit] = (عدد pixels رأسي × عدد pixels أفقي) × عدد bits لمعلومات اللون.</p>

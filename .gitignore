@@ -17,3 +17,4 @@ out/
 id_rsa*
 .npmrc
 .netrc
+.env*

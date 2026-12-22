@@ -4,7 +4,7 @@ export const COLORS = [
   { id: 'blue', label: 'الأزرق' },
   { id: 'purple', label: 'البنفسجي' },
   { id: 'teal', label: 'التركواز' },
-  { id: 'cyan', label: 'السماوي' },
+  { id: 'orange', label: 'البرتقالي' },
 ];
 
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -17,6 +17,7 @@ const initialMode = () => {
 };
 const initialColor = () => {
   const saved = read('masar-color');
+  if (saved === 'cyan' || saved === 'green') return 'orange';
   return COLORS.some((c) => c.id === saved) ? saved : 'blue';
 };
 

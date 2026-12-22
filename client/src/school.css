@@ -1,0 +1,69 @@
+/* مسار الصف الأول — محصور جوه .school */
+
+.school {
+  --sc-line: var(--border);
+  --sc-soft: var(--soft);
+  --sc-card: var(--surface-solid);
+  --sc-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--text);
+}
+
+.school-kicker { margin: 0 0 6px; font-size: .78rem; font-weight: 700; color: var(--accent-text); }
+.school-title { margin: 0 0 8px; font-size: clamp(1.35rem, 5.4vw, 1.9rem); line-height: 1.45; }
+.school-lead { margin: 0 0 18px; color: var(--muted); font-size: .95rem; line-height: 1.95; max-width: 60ch; }
+.school-h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.school-hint { margin: 0 0 12px; color: var(--muted); font-size: .88rem; line-height: 1.9; }
+
+/* التقدم */
+.school-progress { padding: 14px; border: 1px solid var(--sc-line); border-radius: 14px; background: var(--sc-soft); margin-bottom: 18px; }
+.progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: .95rem; }
+.progress-count strong { font-family: var(--sc-mono); font-size: 1.35rem; color: var(--accent-text); }
+.progress-pct { font-family: var(--sc-mono); font-size: .85rem; color: var(--muted); }
+.progress-bar { height: 8px; border-radius: 999px; background: rgba(120, 140, 200, .18); overflow: hidden; margin: 8px 0 8px; }
+.progress-bar span { display: block; height: 100%; border-radius: 999px; background: var(--btn-grad); }
+.progress-note { margin: 0 0 10px; font-size: .78rem; line-height: 1.85; color: var(--muted); }
+.next-btn { width: 100%; justify-content: center; text-align: center; }
+.progress-next { margin: 8px 0 0; font-size: .78rem; color: var(--muted); text-align: center; }
+.progress-done { margin: 6px 0 0; font-size: .85rem; font-weight: 700; color: var(--ok); }
+
+/* الفصول */
+.chapter-list { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.chapter { border: 1px solid var(--sc-line); border-radius: 14px; background: var(--sc-card); overflow: hidden; }
+.chapter.is-open { border-color: var(--accent-text); }
+.chapter-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 13px; background: none; border: 0; font-family: inherit; color: inherit; text-align: right; cursor: pointer; }
+.chapter-head:disabled { cursor: default; opacity: .6; }
+.chapter-num { font-family: var(--sc-mono); font-size: .75rem; font-weight: 700; color: var(--muted); border: 1px solid var(--sc-line); border-radius: 6px; padding: 3px 6px; }
+.chapter-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.chapter-title { font-size: .98rem; font-weight: 700; line-height: 1.6; }
+.chapter-meta { font-size: .74rem; color: var(--muted); line-height: 1.7; }
+.chapter-chevron { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); transition: transform .18s; }
+.chapter.is-open .chapter-chevron { transform: rotate(180deg); }
+.chapter-body { padding: 0 13px 13px; border-top: 1px dashed var(--sc-line); }
+.chapter-hint { margin: 10px 0 10px; font-size: .8rem; line-height: 1.85; color: var(--muted); }
+
+.step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.step { display: flex; align-items: center; gap: 9px; padding: 10px 11px; border: 1px solid var(--sc-line); border-radius: 10px; background: var(--sc-card); text-decoration: none; color: inherit; font-size: .9rem; line-height: 1.7; }
+.step:hover { border-color: var(--accent-text); text-decoration: none; }
+.step.is-next { border-color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-text); }
+.step.is-done { background: rgba(26, 143, 74, .06); }
+.step-num { font-family: var(--sc-mono); font-size: .72rem; color: var(--muted); min-width: 2.6em; }
+.step-title { flex: 1; min-width: 0; }
+.step-state { font-size: .68rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: var(--sc-soft); color: var(--muted); white-space: nowrap; }
+.step-state.done { color: var(--ok); background: rgba(26, 143, 74, .12); }
+.step-state.next { color: #fff; background: var(--accent-text); }
+.step-state.seen { color: var(--accent-text); }
+
+.bank-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: .82rem; font-weight: 700; color: var(--accent-text); }
+
+/* باقي الترم */
+.school-extra { margin: 22px 0 18px; }
+.extra-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.extra-list li { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px dashed var(--sc-line); border-radius: 10px; font-size: .86rem; }
+.extra-num { font-family: var(--sc-mono); font-size: .72rem; color: var(--muted); }
+.extra-title { flex: 1; min-width: 0; }
+.extra-meta { font-size: .72rem; color: var(--muted); }
+.extra-link { font-size: .78rem; font-weight: 700; color: var(--accent-text); }
+
+/* المسار التاني */
+.school-track { margin-top: 22px; padding: 16px; border: 1px solid var(--sc-line); border-radius: 14px; background: var(--sc-soft); }
+.school-track .btn { margin-top: 4px; }

@@ -1,6 +1,6 @@
 /* =====================================================================
    نظام التصميم: وضع (فاتح/داكن) × لون رئيسي (أزرق/بنفسجي/تركواز/سماوي)
-   يُطبَّق عبر html[data-mode] و html[data-theme]
+   يُطبَّق عبر html[data-mode] & html[data-theme]
    ===================================================================== */
 
 /* ---------- ثوابت مشتركة ---------- */
@@ -15,8 +15,9 @@
 :root, html[data-mode='light'] {
   --text: #14204f;
   --muted: #566089;
-  --surface: rgba(255, 255, 255, .84);
+  --surface: rgba(255, 255, 255, .58);
   --surface-solid: #ffffff;
+  --card-bg: color-mix(in srgb, var(--surface-solid) 45%, transparent);
   --border: rgba(52, 72, 160, .16);
   --header-bg: rgba(255, 255, 255, .8);
   --shadow: 0 10px 30px rgba(40, 60, 150, .12);
@@ -36,8 +37,9 @@ html[data-mode='dark'] {
   color-scheme: dark;
   --text: #eef2ff;
   --muted: #aab5e0;
-  --surface: rgba(16, 24, 66, .72);
+  --surface: rgba(16, 24, 66, .45);
   --surface-solid: #131b4a;
+  --card-bg: color-mix(in srgb, var(--surface-solid) 45%, transparent);
   --border: rgba(160, 185, 255, .20);
   --header-bg: rgba(14, 21, 58, .78);
   --shadow: 0 14px 38px rgba(2, 6, 28, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
@@ -53,41 +55,42 @@ html[data-mode='dark'] {
 
 /* ---------- الألوان الرئيسية: فاتح ---------- */
 html[data-theme='blue'], :root {
-  --acc-rgb: 77, 143, 232;
   --theme-top: #f7f9ff; --b1: #cddcff; --b2: #e0d4ff; --b3: #c8eaf2;
-  --accent-text: #2447c7; --btn-a: #2f6bf0; --btn-b: #5b4be8;
 }
 html[data-theme='purple'] {
-  --acc-rgb: 155, 117, 232;
   --theme-top: #faf7ff; --b1: #dccdff; --b2: #cddcff; --b3: #c8eaf2;
-  --accent-text: #6a38c9; --btn-a: #8a55e6; --btn-b: #5d3bd0;
 }
 html[data-theme='teal'] {
-  --acc-rgb: 57, 174, 181;
   --theme-top: #f4fbfb; --b1: #bfe7e8; --b2: #cddcff; --b3: #e0d4ff;
-  --accent-text: #0b7581; --btn-a: #139aa2; --btn-b: #0d7287;
 }
-html[data-theme='cyan'] {
-  --acc-rgb: 67, 185, 208;
-  --theme-top: #f3fafd; --b1: #bfe6f3; --b2: #cddcff; --b3: #e0d4ff;
-  --accent-text: #0b6f96; --btn-a: #1597bd; --btn-b: #0d70a8;
+html[data-theme='orange'] {
+  /* البرتقالي بيلوّن الخلفية كلها زي باقي الثيمات: قاعدة قريبة من الأبيض + تدرّج دافي */
+  --theme-top: #fffaf6; --b1: #ffd9bd; --b2: #e0d4ff; --b3: #c8eaf2;
 }
 /* ---------- الألوان الرئيسية: داكن (القيم الأصلية من كود الخلفية) ---------- */
 html[data-mode='dark'][data-theme='blue'] {
   --theme-top: #2d324d; --b1: #1b2a68; --b2: #4e2371; --b3: #1b5a68;
-  --accent-text: #8fc0ff; --btn-a: #2f72ea; --btn-b: #5a50e6;
 }
 html[data-mode='dark'][data-theme='purple'] {
   --theme-top: #34264f; --b1: #4e2371; --b2: #1b2a68; --b3: #1b5a68;
-  --accent-text: #c9aeff; --btn-a: #8d5cf0; --btn-b: #5f3fd8;
 }
 html[data-mode='dark'][data-theme='teal'] {
   --theme-top: #203d49; --b1: #1b5a68; --b2: #1b2a68; --b3: #4e2371;
-  --accent-text: #72e2e6; --btn-a: #13979f; --btn-b: #0f7a93;
 }
-html[data-mode='dark'][data-theme='cyan'] {
-  --theme-top: #24475f; --b1: #247f91; --b2: #1b2a68; --b3: #4e2371;
-  --accent-text: #86ddf5; --btn-a: #1594ba; --btn-b: #1177b0;
+html[data-mode='dark'][data-theme='orange'] {
+  /* نفس عمق باقي الثيمات: قاعدة داكنة محايدة بحتة دافية + برتقالي غامق مشبع في التدرّج */
+  --theme-top: #2b2330; --b1: #6a2c0e; --b2: #4e2371; --b3: #1b5a68;
+}
+
+/* ---------- ثوابت الهوية: الاكسنت والأزرار مش بتتغير مع الثيم ----------
+   الثيم بيحرّك الخلفية بس (القاعدة + التدرّج + الموجات). الاكسنت والأزرار ثابتة على أزرق الموقع. */
+:root, html[data-mode='light'] {
+  --acc-rgb: 77, 143, 232;
+  --accent-text: #2447c7; --btn-a: #2f6bf0; --btn-b: #5b4be8;
+}
+html[data-mode='dark'] {
+  --acc-rgb: 77, 143, 232;
+  --accent-text: #8fc0ff; --btn-a: #2f72ea; --btn-b: #5a50e6;
 }
 
 /* مشتقات (تعتمد على القيم أعلاه) */
@@ -136,11 +139,21 @@ html[data-mode='dark'] { --soft: rgba(var(--acc-rgb), .14); }
 
 /* الروبوت: في الصفحة الرئيسية داخل الهيرو (ظاهر على كل الأجهزة)، وفي باقي الصفحات في الهامش الأيسر للشاشات العريضة فقط */
 .robot { display: block; pointer-events: none; }
-.masar-bg .bg-robot { position: absolute; display: none; width: 150px; height: 150px; top: 84px; left: max(8px, calc((100vw - 1100px) / 2 - 175px)); z-index: 2; }
-@media (min-width: 1500px) { .masar-bg .bg-robot { display: block; } }
-.hero-robot { position: absolute; width: 150px; height: 150px; top: 14px; inset-inline-end: auto; left: 22px; z-index: 2; filter: drop-shadow(0 8px 14px rgba(10, 20, 80, .3)); }
-@media (max-width: 900px) { .hero-robot { width: 108px; height: 108px; left: 12px; top: 10px; } }
-@media (max-width: 560px) { .hero-robot { width: 74px; height: 74px; left: 6px; top: 6px; } }
+/* روبوت الهامش في صفحات الدروس: يظهر على عروض اللابتوب العادية، وحجمه بيتظبط مع المساحة الفاضية
+   جنب المحتوى (المحتوى أقصى عرضه 1100px) فمش بيغطي أي نص، وبيختفي بس لما مفيش مساحة فعلاً. */
+.masar-bg .bg-robot { position: absolute; display: none; top: 110px; left: 8px; width: 64px; height: auto; aspect-ratio: 1 / 1; z-index: 2; }
+@media (min-width: 1240px) { .masar-bg .bg-robot { display: block; } }
+@media (min-width: 1400px) { .masar-bg .bg-robot { width: 110px; top: 100px; } }
+@media (min-width: 1600px) { .masar-bg .bg-robot { width: 150px; } }
+/* لما شريط الأقسام يبقى ظاهر، روبوت الهامش ينزل تحت الشريط بدل ما الشريط يقطع نصّه */
+body:has(.sg-strip) .masar-bg .bg-robot { top: calc(var(--nav-h, 68px) + var(--strip-h, 56px) + 30px); }
+/* الروبوت هو صورة الهيرو الوحيدة، في مكان اللوجو الكبير وبحجم يملأ المساحة */
+.hero-robot {
+  position: relative; width: min(320px, 74vw); height: auto; aspect-ratio: 1 / 1;
+  margin: 0 auto 12px; z-index: 2;
+  filter: drop-shadow(0 10px 22px rgba(10, 20, 80, .3));
+}
+@media (max-width: 560px) { .hero-robot { width: min(268px, 72vw); } }
 .robot svg { display: block; width: 100%; height: 100%; animation: robot-idle 2s ease-in-out infinite alternate; transform: translateZ(0); }
 .robot .s0 { fill: #182a53; } .robot .s1 { fill: #e3eede; } .robot .s2 { fill: #bac0cd; }
 .robot .s3 { fill: #95a0bb; } .robot .s4 { fill: #1a417a; } .robot .s5 { fill: #0dc3f2; }
@@ -312,42 +325,61 @@ input, select, textarea { max-width: 100%; }
 .theme-colors { display: flex; align-items: center; gap: 9px; }
 .theme-switchers .palette-toggle { display: none; }
 @media (max-width: 720px) {
-  /* القاعدة القديمة .navbar{position:static} كانت تخسر أمام styles.css (يُحمَّل بعد theme.css) فيبقى الهيدر ثابتاً على الموبايل */
-  html .navbar { position: static; }
-  .navbar .navbar-inner { min-height: 0; padding-top: 6px; padding-bottom: 6px; gap: 4px 8px; }
-  .navbar .brand img { height: 34px; }
-  /* قاعدة min-height:44px كانت بتطوّل أزرار الثيم الصغيرة وتكبّر الهيدر */
+  /* الموبايل: هيدر قصير في صف واحد — لوجو + زر القائمة + الحساب + أيقونات المظهر. مفيش صف روابط. */
+  html .navbar { position: sticky; top: 0; z-index: 60; overflow: visible; }
+  .navbar .navbar-inner { min-height: 0; padding-top: 5px; padding-bottom: 5px; gap: 4px 8px; position: relative; overflow: visible; flex-wrap: nowrap; }
+  .navbar .brand img { height: 32px; }
   .navbar button, .navbar .btn { min-height: 0; }
-  .navbar .btn.small { padding: 5px 12px; font-size: .88rem; }
-
-  .navbar .navbar-inner > .brand { order: 1; margin-inline-end: auto; }
-  .navbar .navbar-inner > .theme-switchers { order: 2; position: relative; gap: 8px; }
-  .navbar .navbar-inner > nav.account { order: 3; gap: 8px; }
-  .navbar .navbar-inner > nav.account a { font-size: .88rem; }
-
-  .navbar .navbar-inner > nav:not(.account) {
-    order: 4; flex: 0 0 100%; flex-wrap: nowrap; gap: 2px;
-    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    border-top: 1px solid var(--border); padding-top: 4px;
-  }
-  .navbar .navbar-inner > nav:not(.account)::-webkit-scrollbar { display: none; }
-  .navbar nav a { white-space: nowrap; flex: 0 0 auto; }
-  .navbar .navbar-inner > nav:not(.account) a { padding: 6px 11px; font-size: .9rem; }
+  .navbar .btn.small { padding: 3px 9px; font-size: .72rem; }
+  .navbar .navbar-inner { justify-content: flex-start; }
+  .navbar .navbar-inner > .brand { order: 1; margin-inline-end: auto; gap: 6px; }
+  .navbar .navbar-inner > nav:not(.account) { display: none; }
+  .navbar .navbar-inner > nav.account { display: none; }
+  .navbar .navbar-inner > nav.account a,
+  .navbar .navbar-inner > nav.account .linklike { font-size: .72rem; }
+  .navbar .navbar-inner > .theme-switchers { order: 3; position: static; gap: 6px; margin-inline-start: 0; }
+  .navbar .navbar-inner > .nav-burger { margin-inline-start: 6px; }
 
   .theme-switchers .palette-toggle { display: grid; }
   .theme-colors { display: none; }
   .theme-colors.open {
-    display: flex; position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 30;
-    padding: 10px 12px; gap: 10px; border-radius: 14px;
+    display: flex; position: absolute; top: calc(100% + 6px); inset-inline-end: 8px; z-index: 60;
+    padding: 8px 10px; gap: 8px; border-radius: 14px;
     background: var(--surface-solid); border: 1px solid var(--border); box-shadow: var(--shadow);
   }
 }
 
-/* رابط "بنك الأسئلة" أضاف عنصراً خامساً للهيدر؛ نخفي الشعار النصي بجانب اللوجو على الكمبيوتر كي يبقى الهيدر في صف واحد */
-@media (min-width: 721px) { .navbar .navbar-inner .brand span { display: none; } }
-
-/* على الموبايل الصغير: اللوجو يفتح الرئيسية أصلاً، فنخفي رابط "الرئيسية" ليظهر كل من "بنك الأسئلة" و"الأدوات" بلا تمرير */
-@media (max-width: 480px) {
-  .navbar .navbar-inner > nav:not(.account) a[href="/"] { display: none; }
-  .navbar .navbar-inner > nav:not(.account) a { padding: 6px 8px; }
+/* ---------- زر القائمة الجانبية ---------- */
+.nav-burger { display: none; }
+@media (max-width: 720px) {
+  .navbar .navbar-inner > .nav-burger {
+    order: 4; display: grid; place-items: center; width: 34px; height: 30px; padding: 0;
+    border: 1px solid var(--border); border-radius: 9px; background: var(--soft);
+    color: var(--text); font-size: 15px; line-height: 1; cursor: pointer;
+  }
 }
+@media (min-width: 721px) { .site-drawer, .drawer-scrim { display: none !important; } }
+
+/* ---------- درج «أقسام الموقع» ---------- */
+.drawer-scrim { position: fixed; inset: 0; z-index: 80; border: 0; padding: 0; background: rgba(6, 10, 30, .5); }
+.site-drawer {
+  position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 90;
+  width: min(76vw, 300px); padding: 14px 16px 20px;
+  background: var(--surface-solid); border-inline-end: 1px solid var(--border);
+  box-shadow: var(--shadow); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  transform: translateX(105%); visibility: hidden; transition: transform .22s ease, visibility .22s;
+}
+.site-drawer.open { transform: none; visibility: visible; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-weight: 800; color: var(--text); }
+.drawer-close { border: 1px solid var(--border); background: var(--soft); color: var(--text); width: 30px; height: 30px; border-radius: 9px; cursor: pointer; font-size: 14px; line-height: 1; }
+.drawer-nav { display: flex; flex-direction: column; gap: 2px; }
+.drawer-nav a { padding: 10px 12px; border-radius: 12px; color: var(--muted); font-weight: 700; font-size: .92rem; }
+.drawer-nav a:hover { text-decoration: none; background: var(--soft); color: var(--text); }
+.drawer-nav a.active { color: #fff; background: var(--btn-grad); }
+
+.drawer-sep { height: 1px; background: var(--border); margin: 4px 0; }
+.drawer-linklike { text-align: start; padding: 10px 12px; border-radius: 12px; color: var(--muted); font-weight: 700; font-size: .92rem; }
+.drawer-linklike:hover { background: var(--soft); color: var(--text); }
+
+@media (min-width: 721px) { .navbar .navbar-inner .brand span { display: none !important; } }

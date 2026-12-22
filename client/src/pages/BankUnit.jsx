@@ -43,7 +43,7 @@ export default function BankUnit() {
         if (!alive) return;
         const want = sp.get('lesson');
         setState({ data: d });
-        setPart(d.lessons.some((l) => l.slug === want) ? want : d.lessons.length > 1 ? undefined : '');
+        setPart(d.lessons.some((l) => l.slug === want) ? want : undefined);
       })
       .catch((e) => alive && setState({ error: e.message, status: e.status }));
     return () => { alive = false; };
@@ -90,14 +90,14 @@ function Intro({ unit, lessons, total, uid, onPick }) {
         <button type="button" className="bk-unit open bk-part" onClick={() => onPick('')}>
           <span className="bk-num">★</span>
           <h3>الوحدة كاملة</h3>
-          <span className="bk-meta">{total} سؤال في جلسة واحدة{saved('') > 0 ? ` · ▶ تقدّم محفوظ (${saved('')})` : ''}</span>
+          <span className="bk-meta">{total} سؤال في جلسة واحدة{saved('') > 0 ? ` - ▶ تقدّم محفوظ (${saved('')})` : ''}</span>
           <span className="bk-side">{whole && !whole.partial ? ring(whole) : <span className="bk-tag">ابدأ ←</span>}</span>
         </button>
         {lessons.map((l) => (
           <button key={l.slug} type="button" className="bk-unit open bk-part" onClick={() => onPick(l.slug)}>
             <span className="bk-num bk-num-s">{l.slug.replace('lesson-', '')}</span>
             <h3>{l.title}</h3>
-            <span className="bk-meta">{l.count} سؤال · {l.objectiveCount} موضوعي و{l.count - l.objectiveCount} مقالي{saved(l.slug) > 0 ? ` · ▶ تقدّم محفوظ (${saved(l.slug)})` : ''}</span>
+            <span className="bk-meta">{l.count} سؤال - {l.objectiveCount} موضوعي، {l.count - l.objectiveCount} مقالي{saved(l.slug) > 0 ? ` - ▶ تقدّم محفوظ (${saved(l.slug)})` : ''}</span>
             <span className="bk-side">{me?.lessons?.[l.slug] ? ring(me.lessons[l.slug]) : <span className="bk-tag">ابدأ ←</span>}</span>
           </button>
         ))}
@@ -171,8 +171,8 @@ function Arena({ unit, lesson, lessonMeta, multi, nextLesson, questions, onResta
   }
 
   function rate(rating) {
+    // مفيش نقاط لتقييم الطالب لنفسه: هو اللي بيصحح، فمش منطقي ندفعله عليه
     setEssays((s) => ({ ...s, [q.id]: { ...s[q.id], rating } }));
-    setXp((x) => x + (rating === 'good' ? 10 : rating === 'part' ? 5 : 0));
     setCoach({ ...say(essayMessage(rating)), correct: rating !== 'miss', part: rating === 'part' });
   }
 
@@ -218,7 +218,7 @@ function Arena({ unit, lesson, lessonMeta, multi, nextLesson, questions, onResta
 
       {resumed && (
         <div className="bk-resume" role="status">
-          <span>▶️ كملنا من حيث وقفت.</span>
+          <span>كملنا من حيث وقفت.</span>
           <button type="button" className="linklike" onClick={restart}>ابدأ من جديد</button>
           <button type="button" className="bk-x" aria-label="إخفاء" onClick={() => setResumed(false)}>✕</button>
         </div>
@@ -227,8 +227,8 @@ function Arena({ unit, lesson, lessonMeta, multi, nextLesson, questions, onResta
       <div className="bk-hud" aria-label="تقدّمك">
         <div className="bk-hud-row">
           <span>سؤال {idx + 1} من {total}</span>
-          <span className={`bk-combo${combo >= 3 ? ' hot' : ''}`} key={hotKey.current}>🔥 {combo}</span>
-          <span>⭐ {xp}</span>
+          <span className={`bk-combo${combo >= 3 ? ' hot' : ''}`} key={hotKey.current}>تتابع {combo}</span>
+          <span>{xp} نقطة</span>
         </div>
         <div className="bk-segs" aria-hidden="true">{questions.map((x, i) => <i key={x.id} className={segClass(x, i)} />)}</div>
       </div>
@@ -248,7 +248,8 @@ function Arena({ unit, lesson, lessonMeta, multi, nextLesson, questions, onResta
               if (a) cls = i === a.res.correctIndex ? 'right' : i === a.choice ? 'wrong' : 'dim';
               return (
                 <button key={i} type="button" className={`bk-opt ${cls}`} disabled={Boolean(a) || busy} onClick={() => choose(i)}>
-                  <span className="bk-k">{a && i === a.res.correctIndex ? '✓' : a && i === a.choice ? '✕' : LETTERS[i]}</span>
+                  <span className="bk-k">{LETTERS[i]}</span>
+                  {a && i === a.res.correctIndex ? <span className="bk-mark">✓</span> : a && i === a.choice ? <span className="bk-mark">✕</span> : null}
                   <span><Bi text={opt} /></span>
                 </button>
               );
@@ -273,9 +274,9 @@ function Arena({ unit, lesson, lessonMeta, multi, nextLesson, questions, onResta
                   <>
                     <p style={{ margin: '8px 0', fontWeight: 700 }}>قيّم إجابتك بصراحة:</p>
                     <div className="bk-rate">
-                      <button type="button" onClick={() => rate('good')}>✅ جاوبت صح</button>
-                      <button type="button" onClick={() => rate('part')}>🟡 جزء منها</button>
-                      <button type="button" onClick={() => rate('miss')}>🔴 محتاج مراجعة</button>
+                      <button type="button" onClick={() => rate('good')}>جاوبت صح</button>
+                      <button type="button" onClick={() => rate('part')}>جزء منها</button>
+                      <button type="button" onClick={() => rate('miss')}>محتاج مراجعة</button>
                     </div>
                   </>
                 )}
@@ -293,7 +294,7 @@ function Arena({ unit, lesson, lessonMeta, multi, nextLesson, questions, onResta
               <strong>{coach.t}</strong>
               {a && <p><Bi text={a.res.explanation} /></p>}
               {a?.res.source && <p className="bk-src">راجع {a.res.source} من الكتاب</p>}
-              {coach.bonus > 0 && <p className="bk-src">+{coach.bonus} نقطة مكافأة تتابع 🎁</p>}
+              {coach.bonus > 0 && <p className="bk-src">+{coach.bonus} نقطة مكافأة تتابع</p>}
               <p className="bk-left">{leftMessage(total - idx - 1, total, coach.correct)}</p>
             </div>
           )}
@@ -302,7 +303,7 @@ function Arena({ unit, lesson, lessonMeta, multi, nextLesson, questions, onResta
 
       {done && (
         <div className="bk-next">
-          <button type="button" className="btn" disabled={busy} onClick={next}>{idx < total - 1 ? `السؤال التالي · فاضل ${total - idx - 1}` : busy ? 'جارٍ حساب نتيجتك…' : 'شوف نتيجتك 🏁'}</button>
+          <button type="button" className="btn" disabled={busy} onClick={next}>{idx < total - 1 ? `السؤال التالي - فاضل ${total - idx - 1}` : busy ? 'جارٍ حساب نتيجتك…' : 'شوف نتيجتك 🏁'}</button>
         </div>
       )}
     </div>
@@ -313,6 +314,9 @@ function Result({ unit, lessonMeta, multi, nextLesson, questions, answers, essay
   const { data: hub } = useFetch(api.bank, [user?.id]);
   const msg = finishMessage(result.percent);
   const wrong = questions.filter((q) => q.type !== 'essay' && answers[q.id] && !answers[q.id].res.correct);
+  // المقالي بيتقيّم ذاتيًا ومش داخل في النسبة — بنقوله صريح بدل ما الرقم يخفيه
+  const essayQs = questions.filter((q) => q.type === 'essay');
+  const essayRated = essayQs.filter((q) => essays[q.id] && essays[q.id].rating).length;
   const nextLocked = hub?.units?.find((u) => !u.unlocked && u.ready);
   const rank = rankOf(hub?.me?.xp);
 
@@ -321,13 +325,19 @@ function Result({ unit, lessonMeta, multi, nextLesson, questions, answers, essay
       <Confetti fire={result.percent >= 70} />
       <p className="crumbs"><Link to="/bank">بنك الأسئلة</Link> / الوحدة {unit.number}{lessonMeta ? ` / ${lessonMeta.title}` : ''}</p>
       <div className="bk-result">
-        <div className="bk-score" style={{ '--p': result.percent }}><div><b>{result.percent}%</b><small>{result.correct} من {result.total}</small></div></div>
+        <div className="bk-score" style={{ '--p': result.percent }}><div><b>{result.percent}%</b><small>الموضوعي: {result.correct} من {result.total}</small></div></div>
         <div style={{ fontSize: '2.2rem' }} aria-hidden="true">{msg.e}</div>
         <h2>{msg.t}</h2>
         <p className="muted">{msg.s}</p>
+        {essayQs.length > 0 && (
+          <p className="muted">
+            النسبة فوق للأسئلة الموضوعية بس ({result.total} سؤال). وفي {essayQs.length} أسئلة مقالية بتقييمك لنفسك
+            {essayRated ? ` — قيّمت منها ${essayRated}` : ' — لسه ما قيّمتش ولا واحد'}، ومش داخلة في النسبة.
+          </p>
+        )}
         <div className="bk-stats">
-          <span>⭐ {xp} نقطة</span>
-          <span>🔥 أطول تتابع {bestCombo}</span>
+          <span>{xp} نقطة</span>
+          <span>أطول تتابع {bestCombo}</span>
           {user && hub?.me && <span>{rank.e} {rank.title}</span>}
           {user && hub?.me && rank.next && <span>فاضل {rank.toNext} نقطة وتبقى {rank.next.title} {rank.next.e}</span>}
         </div>
@@ -335,9 +345,9 @@ function Result({ unit, lessonMeta, multi, nextLesson, questions, answers, essay
           ? <p className="muted">تم حفظ نتيجتك في حسابك.</p>
           : <p className="muted"><Link to="/register">سجّل حساب</Link> أو <Link to="/login">ادخل</Link> عشان نحفظ نتيجتك ونحسبلك النقاط.</p>}
 
-        {nextLocked && hub.salesOpen && !hub.paid && (
+        {nextLocked && !hub.freeBank && hub.salesOpen && !hub.paid && (
           <div className="bk-pay" style={{ textAlign: 'start' }}>
-            <h2>خلّصت الوحدة {unit.number}، وباقي الترم مستنيك 🔓</h2>
+            <h2>خلّصت الوحدة {unit.number}</h2>
             <p style={{ margin: 0 }}>الوحدات {hub.units.filter((u) => !u.unlocked && u.ready).map((u) => u.number).join('، ')} بنفس الأسلوب، بـ {hub.price} جنيه بس.</p>
             <p style={{ margin: '12px 0 0' }}><Link className="bk-cta" to="/bank" style={{ textDecoration: 'none' }}>افتح باقي الوحدات</Link></p>
           </div>

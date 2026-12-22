@@ -7,7 +7,7 @@ import Payment from '../models/Payment.js';
 import Entitlement from '../models/Entitlement.js';
 import { authOptional, authRequired, requireAdmin } from '../middleware/auth.js';
 import { unitAccess, hasPaidAccess } from '../middleware/bankAccess.js';
-import { BANK, bankPrice, salesOpen, payAccount, isFreeUnit, gradeChoice, streakDays, summarizeAttempts, lessonOfUnit } from '../lib/bank.js';
+import { BANK, BANK_TERMS, loadBankScope, bankPrice, salesOpen, bankIsFree, payAccount, isFreeUnit, gradeChoice, streakDays, summarizeAttempts, lessonOfUnit } from '../lib/bank.js';
 
 const router = Router();
 const tooMany = { message: 'طلبات كثيرة، انتظر قليلاً ثم حاول مرة أخرى' };
@@ -22,7 +22,7 @@ const OBJECTIVE = { $in: ['mcq', 'tf'] };
 router.get('/', authOptional, async (req, res, next) => {
   try {
     const rows = await BankQuestion.aggregate([
-      { $match: { unit: { $in: BANK.UNITS.map((u) => u.number) } } },
+      { $match: { grade: 'grade-1', term: 1, unit: { $in: BANK.UNITS.map((u) => u.number) } } },
       { $group: { _id: { unit: '$unit', objective: { $in: ['$type', ['mcq', 'tf']] } }, n: { $sum: 1 } } },
     ]);
     const counts = {};
@@ -34,7 +34,7 @@ router.get('/', authOptional, async (req, res, next) => {
     const units = BANK.UNITS.map(({ number, title }) => {
       const c = counts[number] || { objective: 0, essay: 0 };
       const questionCount = c.objective + c.essay;
-      return { number, title, free: isFreeUnit(number), ready: questionCount > 0, questionCount, objectiveCount: c.objective, essayCount: c.essay, unlocked: isFreeUnit(number) || paid };
+      return { number, title, free: isFreeUnit(number), ready: questionCount > 0, questionCount, objectiveCount: c.objective, essayCount: c.essay, unlocked: isFreeUnit(number) || paid || bankIsFree() };
     });
 
     let me = null;
@@ -45,14 +45,14 @@ router.get('/', authOptional, async (req, res, next) => {
       const pending = await Payment.exists({ user: req.user._id, status: 'pending' });
       me = { name: req.user.name, xp, best, lessons, streakDays: streakDays(attempts.map((a) => a.createdAt)), pendingPayment: Boolean(pending) };
     }
-    res.json({ price: bankPrice(), salesOpen: salesOpen(), paid, units, me });
+    res.json({ price: bankPrice(), salesOpen: salesOpen(), freeBank: bankIsFree(), paid, units, me });
   } catch (e) { next(e); }
 });
 
 // ---------- أسئلة وحدة (بدون أي إجابات) ----------
 router.get('/units/:n', unitAccess, async (req, res, next) => {
   try {
-    const questions = await BankQuestion.find({ unit: req.unit })
+    const questions = await BankQuestion.find({ grade: 'grade-1', term: 1, unit: req.unit })
       .select('qid lesson type level prompt options marks')   // قائمة بيضاء: لا correctIndex ولا explanation ولا modelAnswer
       .sort({ order: 1 }).lean();
     if (!questions.length) return res.status(404).json({ message: 'أسئلة هذه الوحدة قيد الإعداد', comingSoon: true });
@@ -74,7 +74,7 @@ router.post('/units/:n/check', unitAccess, limiter, async (req, res, next) => {
   try {
     const { id, choice } = req.body || {};
     if (typeof id !== 'string' || !Number.isInteger(choice)) return res.status(400).json({ message: 'بيانات غير صالحة' });
-    const q = await BankQuestion.findOne({ qid: id, unit: req.unit, type: OBJECTIVE }).lean();
+    const q = await BankQuestion.findOne({ qid: id, grade: 'grade-1', term: 1, unit: req.unit, type: OBJECTIVE }).lean();
     if (!q) return res.status(404).json({ message: 'السؤال غير موجود' });
     res.json(gradeChoice(q, choice));
   } catch (e) { next(e); }
@@ -85,7 +85,7 @@ router.post('/units/:n/reveal', unitAccess, limiter, async (req, res, next) => {
   try {
     const { id } = req.body || {};
     if (typeof id !== 'string') return res.status(400).json({ message: 'بيانات غير صالحة' });
-    const q = await BankQuestion.findOne({ qid: id, unit: req.unit, type: 'essay' }).lean();
+    const q = await BankQuestion.findOne({ qid: id, grade: 'grade-1', term: 1, unit: req.unit, type: 'essay' }).lean();
     if (!q) return res.status(404).json({ message: 'السؤال غير موجود' });
     res.json({ modelAnswer: q.modelAnswer, marks: q.marks, source: q.source || '' });
   } catch (e) { next(e); }
@@ -98,7 +98,8 @@ router.post('/units/:n/finish', unitAccess, limiter, async (req, res, next) => {
     if (!answers) return res.status(400).json({ message: 'بيانات غير صالحة' });
     const lesson = typeof req.body?.lesson === 'string' ? req.body.lesson : '';
     if (lesson && !lessonOfUnit(req.unit, lesson)) return res.status(400).json({ message: 'درس غير صالح' });
-    const all = await BankQuestion.find({ unit: req.unit, type: OBJECTIVE }).lean();
+    // لازم محدَّد بالصف والترم: نفس رقم الوحدة موجود في بنكين، ومن غير كده النتيجة بتتجمع من الاتنين
+    const all = await BankQuestion.find({ grade: 'grade-1', term: 1, unit: req.unit, type: OBJECTIVE }).lean();
     const qs = lesson ? all.filter((q) => q.lesson === lesson) : all;
     const chosen = new Map(answers.filter((a) => a && typeof a.id === 'string').map((a) => [a.id, a.choice]));
     const wrongIds = [];
@@ -108,7 +109,8 @@ router.post('/units/:n/finish', unitAccess, limiter, async (req, res, next) => {
     const percent = total ? Math.round((correct / total) * 100) : 0;
     let saved = false;
     if (req.user && total) {
-      await BankAttempt.create({ user: req.user._id, unit: req.unit, lesson, correct, total, percent });
+      const picked = answers.filter((a) => a && typeof a.id === 'string').map((a) => ({ id: a.id, choice: a.choice }));
+      await BankAttempt.create({ user: req.user._id, unit: req.unit, lesson, correct, total, percent, answers: picked });
       saved = true;
     }
     res.json({ correct, total, percent, wrongIds, saved });
@@ -171,6 +173,100 @@ router.post('/admin/payments/:id/:action', ...requireAdmin, async (req, res, nex
       await Entitlement.updateOne({ user: p.user, product: p.product }, { $setOnInsert: { payment: p._id, expiresAt: null } }, { upsert: true });
     }
     res.json({ id: String(p._id), status: p.status });
+  } catch (e) { next(e); }
+});
+
+
+// ---------- بنك لكل مرحلة وترم: قائمة المراحل/الترمات اللي فيها أسئلة ----------
+router.get('/grades', authOptional, async (req, res, next) => {
+  try {
+    const rows = await BankQuestion.aggregate([
+      { $group: { _id: { grade: '$grade', term: '$term', unit: '$unit' }, n: { $sum: 1 } } },
+    ]);
+    const keys = new Map();
+    for (const r of rows) {
+      const g = r._id.grade || 'grade-1';
+      const t = Number(r._id.term) || 1;
+      const k = `${g}:${t}`;
+      if (!keys.has(k)) keys.set(k, { grade: g, term: t, units: new Map() });
+      keys.get(k).units.set(Number(r._id.unit), r.n);
+    }
+    const banks = [];
+    for (const v of keys.values()) {
+      const scope = await loadBankScope(v.grade, v.term);
+      if (!scope) continue;
+      const units = scope.units.map((u) => ({
+        number: u.number,
+        title: u.title,
+        questionCount: v.units.get(u.number) || 0,
+        ready: (v.units.get(u.number) || 0) > 0,
+      }));
+      banks.push({
+        stageSlug: v.grade,
+        stageTitle: scope.stage.title,
+        term: v.term,
+        unitCount: units.length,
+        questionCount: units.reduce((n, u) => n + u.questionCount, 0),
+        units,
+      });
+    }
+    banks.sort((a, b) => a.stageSlug.localeCompare(b.stageSlug) || a.term - b.term);
+    res.json({ banks, freeBank: bankIsFree() });
+  } catch (e) { next(e); }
+});
+
+// ---------- أسئلة وحدة داخل مرحلة وترم محددين ----------
+router.get('/:stageSlug/:term/unit/:n', authOptional, async (req, res, next) => {
+  try {
+    // الترم ممكن يجي «term-1» أو «1» — بناخد الرقم
+    const termNum = Number(String(req.params.term).replace(/\D/g, ''));
+    const scope = await loadBankScope(req.params.stageSlug, termNum);
+    if (!scope) return res.status(404).json({ message: 'المرحلة أو الترم غير موجود' });
+    const n = Number(req.params.n);
+    const unit = scope.units.find((u) => u.number === n);
+    if (!unit) return res.status(404).json({ message: 'الوحدة غير موجودة' });
+    const questions = await BankQuestion.find({ grade: scope.stage.slug, term: scope.term, unit: n })
+      .select('qid lesson type level prompt options marks')
+      .sort({ order: 1 }).lean();
+    if (!questions.length) return res.status(404).json({ message: 'أسئلة هذه الوحدة قيد الإعداد', comingSoon: true });
+    const lessons = unit.lessons.map((l) => {
+      const mine = questions.filter((q) => q.lesson === l.slug);
+      return { slug: l.slug, title: l.title, count: mine.length, objectiveCount: mine.filter((q) => q.type !== 'essay').length };
+    }).filter((l) => l.count > 0);
+    res.json({
+      stage: { slug: scope.stage.slug, title: scope.stage.title },
+      term: scope.term,
+      unit: { number: unit.number, title: unit.title },
+      lessons,
+      questions: questions.map((q) => ({ id: q.qid, lesson: q.lesson, type: q.type, level: q.level, prompt: q.prompt, options: q.options, marks: q.type === 'essay' ? q.marks : undefined })),
+    });
+  } catch (e) { next(e); }
+});
+
+// الإجابة النموذجية داخل مرحلة وترم محددين (نفس منطق check بالظبط)
+router.post('/:stageSlug/:term/unit/:n/reveal', limiter, async (req, res, next) => {
+  try {
+    const { id } = req.body || {};
+    if (typeof id !== 'string') return res.status(400).json({ message: 'بيانات غير صالحة' });
+    const q = await BankQuestion.findOne({
+      qid: id,
+      grade: req.params.stageSlug,
+      term: Number(String(req.params.term).replace(/\D/g, '')),
+      unit: Number(req.params.n),
+      type: 'essay',
+    }).lean();
+    if (!q) return res.status(404).json({ message: 'السؤال غير موجود' });
+    res.json({ modelAnswer: q.modelAnswer, marks: q.marks, source: q.source || '' });
+  } catch (e) { next(e); }
+});
+
+router.post('/:stageSlug/:term/unit/:n/check', limiter, async (req, res, next) => {
+  try {
+    const { id, choice } = req.body || {};
+    if (typeof id !== 'string' || !Number.isInteger(choice)) return res.status(400).json({ message: 'بيانات غير صالحة' });
+    const q = await BankQuestion.findOne({ qid: id, grade: req.params.stageSlug, term: Number(String(req.params.term).replace(/\D/g, '')), unit: Number(req.params.n), type: OBJECTIVE }).lean();
+    if (!q) return res.status(404).json({ message: 'السؤال غير موجود' });
+    res.json(gradeChoice(q, choice));
   } catch (e) { next(e); }
 });
 

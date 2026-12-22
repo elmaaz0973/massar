@@ -6,16 +6,24 @@ import Quiz from '../models/Quiz.js';
 
 const router = Router();
 
+// محتوى القراءة فقط: كاش على حافة Vercel، فالصفحة ما تستناش الدالة في كل زيارة
+const cache = (res, seconds = 300) => {
+  res.set('Cache-Control', `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${seconds * 2}`);
+};
+
 // المنصة تضم الصف الأول والثاني فقط (أُزيل الصف الثالث)
 const ACTIVE_STAGES = ['grade-1', 'grade-2'];
 
 // قائمة المراحل مع عدد الدروس
 router.get('/stages', async (_req, res, next) => {
   try {
-    const stages = await Stage.find({ slug: { $in: ACTIVE_STAGES } }).sort({ order: 1 }).lean();
-    const counts = await Lesson.aggregate([
-      { $group: { _id: '$stage', total: { $sum: 1 }, published: { $sum: { $cond: [{ $eq: ['$status', 'published'] }, 1, 0] } } } },
+    const [stages, counts] = await Promise.all([
+      Stage.find({ slug: { $in: ACTIVE_STAGES } }).sort({ order: 1 }).lean(),
+      Lesson.aggregate([
+        { $group: { _id: '$stage', total: { $sum: 1 }, published: { $sum: { $cond: [{ $eq: ['$status', 'published'] }, 1, 0] } } } },
+      ]),
     ]);
+    cache(res, 600);
     const byStage = new Map(counts.map((c) => [String(c._id), c]));
     res.json(
       stages.map((s) => ({
@@ -45,6 +53,7 @@ router.get('/stages/:slug', async (req, res, next) => {
       lessonsByUnit.get(key).push(l);
     }
 
+    cache(res, 300);
     res.json({
       stage,
       units: units.map((u) => ({ ...u, lessons: lessonsByUnit.get(String(u._id)) ?? [] })),
@@ -61,17 +70,28 @@ router.get('/stages/:stageSlug/lessons/:lessonSlug', async (req, res, next) => {
     const lesson = await Lesson.findOne({ stage: stage._id, slug: req.params.lessonSlug }).lean();
     if (!lesson) return res.status(404).json({ message: 'الدرس غير موجود' });
 
-    const [unit, prev, next_] = await Promise.all([
+    // ترتيب الدروس: الوحدة الأول وبعدين الدرس جواها — عشان «الدرس التالي» ما يتنقّلش بين وحدات
+    const [unit, unitsAll, stageLessons] = await Promise.all([
       Unit.findById(lesson.unit).lean(),
-      Lesson.findOne({ stage: stage._id, order: { $lt: lesson.order } }).sort({ order: -1 }).select('title slug number').lean(),
-      Lesson.findOne({ stage: stage._id, order: { $gt: lesson.order } }).sort({ order: 1 }).select('title slug number').lean(),
+      Unit.find({ stage: stage._id }).sort({ term: 1, order: 1 }).select('_id').lean(),
+      Lesson.find({ stage: stage._id }).select('title slug number unit order').lean(),
     ]);
+    const unitPos = new Map(unitsAll.map((u, i) => [String(u._id), i]));
+    const ordered = stageLessons.sort((a, b) => {
+      const ua = unitPos.get(String(a.unit)) ?? 0;
+      const ub = unitPos.get(String(b.unit)) ?? 0;
+      return ua - ub || (a.order ?? 0) - (b.order ?? 0);
+    });
+    const at = ordered.findIndex((l) => String(l._id) === String(lesson._id));
+    const prev = at > 0 ? ordered[at - 1] : null;
+    const next_ = at >= 0 && at < ordered.length - 1 ? ordered[at + 1] : null;
 
     // لا نُرسل محتوى المسودات للعامة
     if (lesson.status !== 'published') lesson.content = '';
 
     const hasQuiz = lesson.status === 'published' && Boolean(await Quiz.exists({ lesson: lesson._id }));
 
+    cache(res, 300);
     res.json({ stage, unit, lesson, prev, next: next_, hasQuiz });
   } catch (e) { next(e); }
 });

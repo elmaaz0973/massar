@@ -7,16 +7,21 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { flattenLessons } from './data.js';
 
-const TERM1_UNITS = new Set([1, 2, 3, 4, 5, 6, 7]);
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'bank', 'grade-1', 'term-1');
-const lessons = new Map(flattenLessons().filter((r) => r.stage === 'grade-1').map((r) => [r.slug, r]));
+// الاستخدام: npm run check:bank -- --grade=grade-1 --term=1   (الافتراضي grade-1 ترم 1)
+const argOf = (name, fallback) => {
+  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
+  return hit ? hit.split('=')[1] : fallback;
+};
+const GRADE = argOf('grade', 'grade-1');
+const TERM = Number(argOf('term', '1')) || 1;
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'bank', GRADE, `term-${TERM}`);
+const lessons = new Map(flattenLessons().filter((r) => r.stage === GRADE).map((r) => [r.slug, r]));
 const problems = [], ids = new Set();
 const stats = { mcq: 0, tf: 0, essay: 0, marks: 0 };
 
 for (const f of fs.existsSync(root) ? fs.readdirSync(root).filter((x) => x.endsWith('.bank.json')) : []) {
   let bank;
   try { bank = JSON.parse(fs.readFileSync(path.join(root, f), 'utf-8')); } catch { problems.push(`${f}: JSON غير صالح`); continue; }
-  if (!TERM1_UNITS.has(bank.unit)) problems.push(`${f}: الوحدة ${bank.unit} ليست من الترم الأول`);
   bank.questions.forEach((q, i) => {
     const w = `${f} سؤال ${i + 1} (${q.id})`;
     if (!q.id || ids.has(q.id)) problems.push(`${w}: id مفقود أو مكرر`); ids.add(q.id);

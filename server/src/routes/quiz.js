@@ -25,6 +25,12 @@ router.get('/', async (req, res, next) => {
     res.json({
       passRatio: PASS_RATIO,
       questions: found.quiz.questions.map((q) => ({ prompt: q.prompt, options: q.options })),
+      essays: (found.quiz.essays ?? []).map((q) => ({
+        prompt: q.prompt,
+        modelAnswer: q.modelAnswer,
+        keyPoints: q.keyPoints ?? [],
+        source: q.source ?? '',
+      })),
     });
   } catch (e) { next(e); }
 });

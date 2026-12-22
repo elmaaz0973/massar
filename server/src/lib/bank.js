@@ -1,4 +1,9 @@
 // إعدادات بنك الأسئلة وأدوات التصحيح (الخادم فقط)
+// البنك مفتوح مجاناً: أي حد مسجّل دخول يفتح أي وحدة من غير دفع.
+// لإرجاع الدفع زي الأول: BANK_FREE=false في متغيرات البيئة (من غير أي تعديل في الكود).
+export const FREE_BANK = process.env.BANK_FREE !== 'false';
+export const bankIsFree = () => FREE_BANK;
+
 export const BANK = {
   PRODUCT: 'bank:g1:t1:paid',   // منتج واحد يفتح الوحدات المدفوعة
   FREE_UNITS: [1],              // الوحدة الأولى مجانية (معاينة)
@@ -73,4 +78,35 @@ export function summarizeAttempts(attempts) {
     xp += top.correct * 10;
   }
   return { best, lessons, xp };
+}
+
+// ---------- بنك الأسئلة لكل مرحلة وترم ----------
+// الوحدات والدروس بتتقرأ من قاعدة البيانات نفسها (نفس اللي الطالب بيشوفه)،
+// والمرحلة معرّفة بالـ slug بتاعها والترم برقمه، عشان grade-11 unit 1 ما يختلطش بـ grade-10 unit 1.
+export const BANK_TERMS = [1, 2];
+
+export async function loadBankScope(stageSlug, term) {
+  const { default: Stage } = await import('../models/Stage.js');
+  const { default: Unit } = await import('../models/Unit.js');
+  const { default: Lesson } = await import('../models/Lesson.js');
+  const t = Number(term);
+  if (!BANK_TERMS.includes(t)) return null;
+  const stage = await Stage.findOne({ slug: String(stageSlug || '') }).lean();
+  if (!stage) return null;
+  const units = await Unit.find({ stage: stage._id, term: t }).sort({ order: 1, number: 1 }).lean();
+  if (!units.length) return { stage, term: t, units: [] };
+  const lessons = await Lesson.find({ stage: stage._id, unit: { $in: units.map((u) => u._id) } })
+    .select('slug title unit number order').lean();
+  return {
+    stage,
+    term: t,
+    units: units.map((u) => ({
+      number: u.number,
+      title: u.title,
+      lessons: lessons
+        .filter((l) => String(l.unit) === String(u._id))
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map((l) => ({ slug: l.slug, title: l.title })),
+    })),
+  };
 }

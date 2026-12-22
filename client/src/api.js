@@ -42,4 +42,11 @@ export const api = {
   bankPay: (body) => request('POST', '/bank/payments', body),
 
   submitQuiz: (lessonId, answers) => request('POST', `/lessons/${lessonId}/quiz/submit`, { answers }),
+
+  // التقييمات الأسبوعية
+  assessmentWeeks: (grade, term) => request('GET', `/assessments/${grade}/${term}`),
+  assessmentWeek: (grade, term, week) => request('GET', `/assessments/${grade}/${term}/week/${week}`),
+  assessmentCheck: (grade, term, week, id, choice) => request('POST', `/assessments/${grade}/${term}/week/${week}/check`, { id, choice }),
+  assessmentReveal: (grade, term, week, id) => request('POST', `/assessments/${grade}/${term}/week/${week}/reveal`, { id }),
+  assessmentFinish: (grade, term, week, answers) => request('POST', `/assessments/${grade}/${term}/week/${week}/finish`, { answers }),
 };

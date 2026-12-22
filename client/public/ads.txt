@@ -1,0 +1,2 @@
+# ads.txt — بعد ما يتم قبول الموقع في Google AdSense، حط سطر الناشر هنا بالشكل ده:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

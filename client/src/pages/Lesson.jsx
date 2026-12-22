@@ -110,7 +110,7 @@ export default function Lesson() {
 
         {published && stage.slug === 'grade-1' && unit.number >= 1 && unit.number <= 7 && (
           <aside className="bk-lesson-link">
-            <span className="bk-le" aria-hidden="true">🎯</span>
+            
             <div><strong>تدرّب أكتر على هذا الدرس</strong><span className="sub">أسئلة بنمط الامتحان مع شرح فوري ورسائل تشجيع</span></div>
             <Link className="btn" to={`/bank/unit/${unit.number}?lesson=${lesson.slug}`}>افتح بنك الأسئلة</Link>
           </aside>

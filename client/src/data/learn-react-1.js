@@ -1,0 +1,310 @@
+// شروح دروس React: الدروس 01 لحد 10.
+
+const SETUP = '<div id="root"></div>\n<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>\n<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>\n<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n';
+
+export const reactBodies1 = {
+ 'react-1': {
+  id: 'react-1',
+  kicker: 'React · الدرس 01',
+  title: 'إيه هي React وليه بنستخدمها',
+  lead: 'بدل ما تعدّل الصفحة بإيدك، بتوصف الشكل والبيانات، React بتتولى الباقي.',
+  minutes: 11,
+  starterCode: SETUP + '<script type="text/babel">\n function App() {\n  return <h1>Hello React</h1>;\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'React مكتبة لبناء واجهات. الفكرة الأساسية: انت بتكتب وصف للشكل حسب البيانات (declarative)، React بتحسب التغييرات وتحدّث الصفحة.' },
+   { type: 'p', text: 'في JavaScript العادية كنت بتعدّل الـ DOM بإيدك: createElement، append، textContent. في React بتقول «لو الحالة كذا، اعرض كذا»، وهي بتظبط الصفحة.' },
+   { type: 'code', code: '// vanilla\nel.textContent = count;\n\n// React\nreturn <p>{count}</p>;', caption: 'من التعديل اليدوي للوصف' },
+   { type: 'list', items: [
+    'المكونات: كل جزء من الواجهة دالة مستقلة.',
+    'الحالة: بيانات لما تتغير، الواجهة بتتحدث لوحدها.',
+    'إعادة الاستخدام: مكوّن واحد في أماكن كتير.',
+    'الطلب الأشهر في سوق العمل، ومعه Next.js.',
+   ] },
+   { type: 'cheer', text: 'دي أول مرة تكتب React. الكود اللي في المحرر بيشتغل فعلًا.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'غيّر المكوّن.',
+   steps: [
+    'غيّر النص لكلام من عندك.',
+    'ضيف فقرة تحت العنوان جوه نفس الـ return.',
+    'شغّل وشوف النتيجة.',
+   ],
+   hint: 'لو ظهرت رسالة خطأ، اتأكد إن الـ return بيرجع عنصر واحد (أو استخدم fragment <></>).',
+  },
+  next: { title: 'مشروع Vite وبنية الملفات', state: 'open' },
+ },
+
+ 'react-2': {
+  id: 'react-2',
+  kicker: 'React · الدرس 02',
+  title: 'مشروع Vite وبنية الملفات',
+  lead: 'في الشغل الحقيقي، React بتشتغل جوه مشروع بأدوات بناء. Vite أسرع بداية.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n // في مشروع Vite الملفات بتتقسم، وهنا كل حاجة في ملف واحد للتوضيح\n function Header() {\n  return <header><h1>Massar</h1></header>;\n }\n function App() {\n  return (\n   <div>\n    <Header />\n    <main><p>Main content</p></main>\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'المشروع بيتعمل بـ <code>npm create vite@latest my-app -- --template react</code>، وبعدها <code>npm install</code> و<code>npm run dev</code>.' },
+   { type: 'list', items: [
+    '<code>index.html</code> فيه عنصر <code>root</code> اللي React بتركب عليه.',
+    '<code>src/main.jsx</code> نقطة البداية: بيرندر <code>App</code>.',
+    '<code>src/App.jsx</code> المكوّن الرئيسي.',
+    '<code>package.json</code> السكربتات والاعتماديات.',
+    '<code>vite.config.js</code> إعدادات البناء.',
+   ] },
+   { type: 'code', code: '// src/main.jsx\nimport React from "react";\nimport { createRoot } from "react-dom/client";\nimport App from "./App.jsx";\n\ncreateRoot(document.getElementById("root")).render(<App />);', caption: 'نقطة البداية' },
+   { type: 'p', text: 'الكود اللي في المحرر هنا بيستخدم React من CDN عشان يشتغل في المعاينة. في مشروع Vite بتستورد من <code>react</code> عادي، والـ JSX بيتحوّل وقت البناء مش في المتصفح.' },
+   { type: 'cheer', text: 'بقيت تعرف شكل المشروع. من هنا الشغل الحقيقي.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'قسّم الواجهة.',
+   steps: [
+    'ضيف مكوّن <code>Footer</code>.',
+    'استخدمه تحت main.',
+    'شغّل وشوف النتيجة.',
+   ],
+   hint: 'اسم المكوّن بيبدأ بحرف كبير. لو كتبته بحرف صغير، React هتفتكره تاج HTML.',
+  },
+  next: { title: 'JSX: HTML جوه JavaScript', state: 'open' },
+ },
+
+ 'react-3': {
+  id: 'react-3',
+  kicker: 'React · الدرس 03',
+  title: 'JSX: HTML جوه JavaScript',
+  lead: 'شكل قريب من HTML، لكنه JavaScript. فيه فروق صغيرة بتوقعك.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n const name = "Ahmed";\n const items = ["HTML", "CSS"];\n function App() {\n  return (\n   <div className="box">\n    <h1>Hello {name}</h1>\n    <ul>{items.map((i) => <li key={i}>{i}</li>)}</ul>\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'JSX مش HTML: بيتحوّل لدوال JavaScript. عشان كده فيه فروق: <code>className</code> بدل class، و<code>htmlFor</code> بدل for، وخصائص CSS بأسماء camelCase.' },
+   { type: 'list', items: [
+    'أي تعبير جوه <code>{}</code> بيتحسب ويظهر.',
+    'العناصر لازم تتقفل: <code>&lt;br /&gt;</code> و<code>&lt;img /&gt;</code>.',
+    'لازم ترجع عنصر واحد: لُف في <code>div</code> أو <code>&lt;&gt;...&lt;/&gt;</code>.',
+    'التعليق جوه JSX: <code>{/* ... */}</code>.',
+    '<code>style</code> بياخد كائن: <code>style={{ color: "red" }}</code>.',
+   ] },
+   { type: 'code', code: 'const user = { name: "Ahmed" };\nreturn (\n <section className="card">\n  <h2>{user.name.toUpperCase()}</h2>\n  <p style={{ marginTop: 8 }}>Text</p>\n </section>\n);', caption: 'كلاسات وتعبيرات وتنسيق' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو حطيت نص عربي جوه JSX مع أقواس أو رموز، خد بالك من الترميز. والنص العادي بيتكتب زي ما هو.' },
+   { type: 'cheer', text: 'JSX بقى مفهوم. الفروق الصغيرة دي هي أكتر حاجة بتوقف المبتدئين.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب JSX.',
+   steps: [
+    'اعرض قيمة متغير جوه <code>{}</code>.',
+    'اعرض مصفوفة بـ map.',
+    'غيّر الكلاس لـ className لو مش كذلك، وبعدين شغّل.',
+   ],
+   hint: 'لو ظهرت «Adjacent JSX elements must be wrapped»، يبقى بترجع عنصرين جنب بعض. لُفهم في fragment.',
+  },
+  next: { title: 'المكونات: تقسيم الواجهة', state: 'open' },
+ },
+
+ 'react-4': {
+  id: 'react-4',
+  kicker: 'React · الدرس 04',
+  title: 'المكونات: تقسيم الواجهة',
+  lead: 'الصفحة الكبيرة تتقسم لمكونات صغيرة، كل واحد مسؤول عن جزء.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n function Card({ title, text }) {\n  return (\n   <article className="card">\n    <h3>{title}</h3>\n    <p>{text}</p>\n   </article>\n  );\n }\n function App() {\n  return (\n   <div>\n    <Card title="HTML" text="Structure" />\n    <Card title="CSS" text="Style" />\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'المكوّن دالة اسمها بحرف كبير وبترجع JSX. بتستخدمه زي تاج: <code>&lt;Card /&gt;</code>.' },
+   { type: 'p', text: 'قاعدة التقسيم: لو جزء من الواجهة بيتكرر، أو بيكبر، أو له مسؤولية واضحة، اعمله مكوّن. متقسّمش لمكونات من سطر واحد من غير داعي.' },
+   { type: 'code', code: 'function Card({ title, text }) {\n return <article><h3>{title}</h3><p>{text}</p></article>;\n}\n\n<Card title="HTML" text="Structure" />', caption: 'مكوّن بياخد بيانات وبيعرضها' },
+   { type: 'list', items: [
+    'اسم المكوّن Capitalized.',
+    'ملف لكل مكوّن في مشروع حقيقي: <code>Card.jsx</code>.',
+    'المكوّن بيرجع JSX أو null، ومش بيرجع نص من غير لُف.',
+    'المكوّن نقي: نفس المدخلات = نفس الشكل.',
+   ] },
+   { type: 'cheer', text: 'بقيت تبني بمكونات. ده أساس كل حاجة بعد كده.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'قسّم الواجهة.',
+   steps: [
+    'اعمل مكوّن <code>Badge</code> بيعرض نص صغير.',
+    'استخدمه جوه الكارت.',
+    'ضيف كارت تالت، وبعدين شغّل.',
+   ],
+   hint: 'لو المكوّن مش ظاهر، اتأكد إنك بترجّع JSX وإن الاسم بحرف كبير.',
+  },
+  next: { title: 'Props: تمرير البيانات', state: 'open' },
+ },
+
+ 'react-5': {
+  id: 'react-5',
+  kicker: 'React · الدرس 05',
+  title: 'Props: تمرير البيانات',
+  lead: 'الأب بيبعت بيانات للابن، والابن بيعرضها. البيانات في اتجاه واحد.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n function User({ name, role = "student", skills = [] }) {\n  return (\n   <div className="user">\n    <strong>{name}</strong> — {role}\n    <p>{skills.join(", ")}</p>\n   </div>\n  );\n }\n function App() {\n  return (\n   <div>\n    <User name="Ahmed" skills={["HTML", "CSS"]} />\n    <User name="Sara" role="mentor" />\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'الـ props هي مدخلات المكوّن. بتتمرر زي خصائص HTML، وبتتقرا في الدالة ككائن، وغالبًا بتفككها في الباراميتر.' },
+   { type: 'code', code: 'function Title({ text, size = "md" }) {\n return <h2 className={`title title--${size}`}>{text}</h2>;\n}\n\n<Title text="Lessons" size="lg" />', caption: 'قيمة افتراضية وكلاس مبني على prop' },
+   { type: 'list', items: [
+    'النصوص بتتمرر بـ <code>""</code>، والأرقام والكائنات بـ <code>{}</code>.',
+    'القيمة الافتراضية في تفكيك الباراميتر.',
+    'الـ props للقراية بس: مينفعش الابن يعدّلها.',
+    'لو محتاج الابن يغيّر حاجة، الأب بيبعت دالة.',
+   ] },
+   { type: 'tip', label: 'ملاحظة', text: 'لو ظهر undefined جوه المكوّن، الاسم في props مش مطابق للاسم اللي بتبعته، أو نسيت <code>{}</code> حوالين قيمة مش نص.' },
+   { type: 'cheer', text: 'بقيت تمرر بيانات. البيانات بتنزل من فوق لتحت بس، وده بيخلي السلوك متوقع.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'مرّر بيانات.',
+   steps: [
+    'ضيف prop جديد <code>city</code> واعرضه.',
+    'استخدم القيمة الافتراضية في حالة مش مبعوتة.',
+    'مرّر مصفوفة واعرضها.',
+   ],
+   hint: 'لو القيمة ظهرت كنص «[object Object]»، بتحاول تعرض كائن مباشرة. اعرض حقل منه.',
+  },
+  next: { title: 'children والتركيب', state: 'open' },
+ },
+
+ 'react-6': {
+  id: 'react-6',
+  kicker: 'React · الدرس 06',
+  title: 'children والتركيب',
+  lead: 'مكوّن بياخد محتواه من بره، زي الصندوق اللي بتحط فيه أي حاجة.',
+  minutes: 11,
+  starterCode: SETUP + '<script type="text/babel">\n function Panel({ title, children }) {\n  return (\n   <section className="panel">\n    <h3>{title}</h3>\n    <div>{children}</div>\n   </section>\n  );\n }\n function App() {\n  return (\n   <Panel title="Notes">\n    <p>Any content goes here.</p>\n   </Panel>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: '<code>children</code> prop خاص بياخد أي حاجة بين تاج الفتح والقفل. بيستخدم لبناء حاويات مرنة: Panel، Card، Modal، Layout.' },
+   { type: 'code', code: 'function Card({ children }) {\n return <div className="card">{children}</div>;\n}\n\n<Card>\n <h3>Title</h3>\n <p>Body</p>\n</Card>', caption: 'المحتوى جاي من بره' },
+   { type: 'p', text: 'التركيب (composition) أفضل من مكوّن فيه 20 prop اختياري. لو المكوّن بيتحكم في كل حاجة، صعب يعاد استخدامه.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو children مش ظاهرة، يبقى نسيت تحطها في الـ JSX بتاع المكوّن: <code>{children}</code>.' },
+   { type: 'cheer', text: 'بقيت تبني مكونات مرنة بتتناسب مع أي محتوى.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'استخدم children.',
+   steps: [
+    'ضيف فقرة تانية جوه Panel.',
+    'اعمل Panel تاني بعنوان مختلف.',
+    'شغّل وشوف الشكل.',
+   ],
+   hint: 'لو المحتوى ظهر مرتين، يمكنك بتحط children في مكانين.',
+  },
+  next: { title: 'العرض الشرطي', state: 'open' },
+ },
+
+ 'react-7': {
+  id: 'react-7',
+  kicker: 'React · الدرس 07',
+  title: 'العرض الشرطي',
+  lead: 'في JSX مفيش if جوه العناصر. فيه تعبيرات بتختار بين عنصر وبديل.',
+  minutes: 11,
+  starterCode: SETUP + '<script type="text/babel">\n function App() {\n  const isLogged = false;\n  const items = [];\n  return (\n   <div>\n    {isLogged ? <p>Welcome back</p> : <p>Please sign in</p>}\n    {items.length > 0 && <ul>{items.map((i) => <li key={i}>{i}</li>)}</ul>}\n    {items.length === 0 && <p>No items yet</p>}\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'العامل الثلاثي للاختيار بين عنصرين، و<code>&amp;&amp;</code> لإظهار عنصر بشرط أو لا شيء.' },
+   { type: 'code', code: '{isLoading && <Spinner />}\n{error ? <ErrorBox msg={error} /> : <List items={items} />}\n{items.length === 0 && <Empty />}', caption: 'التلات حالات الأشهر' },
+   { type: 'p', text: 'خد بالك من <code>&amp;&amp;</code> مع الأرقام: لو الشرط 0، React هتطبع 0 على الشاشة. الحل: <code>count &gt; 0 &amp;&amp; ...</code>.' },
+   { type: 'p', text: 'لو المنطق بقى أكتر من مستوى، احسبه فوق في متغير، أو اعمل مكوّن صغير. JSX مش مكان لحل الألغاز.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو ظهرت 0 أو false على الشاشة، ده شرط بيرجع قيمة مش boolean. حوّله بـ <code>Boolean(x)</code> أو قارن صريح.' },
+   { type: 'cheer', text: 'بقيت تعرض حسب الحالة. دي أكتر حاجة هتستخدمها.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب الشروط.',
+   steps: [
+    'غيّر isLogged لـ true.',
+    'ضيف عناصر للمصفوفة وشوف القايمة.',
+    'جرّب شرط بـ && يرجع 0 وشوف المشكلة.',
+   ],
+   hint: 'لو الصفر ظهر على الشاشة، استخدم مقارنة صريحة مع الشرط.',
+  },
+  next: { title: 'عرض القوايم والمفاتيح', state: 'open' },
+ },
+
+ 'react-8': {
+  id: 'react-8',
+  kicker: 'React · الدرس 08',
+  title: 'عرض القوايم والمفاتيح',
+  lead: 'map في JSX هو الطريقة الوحيدة لعرض مصفوفة، والـ key هو اللي بيحمي الترتيب.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n const lessons = [\n  { id: "html-1", title: "HTML basics" },\n  { id: "css-1", title: "CSS basics" },\n ];\n function App() {\n  return (\n   <ul>\n    {lessons.map((l) => (\n     <li key={l.id}>{l.title}</li>\n    ))}\n   </ul>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'بتستخدم <code>map</code> جوه JSX وبترجع عنصر لكل عنصر. وكل عنصر محتاج <code>key</code> فريد.' },
+   { type: 'p', text: 'ليه key؟ لأن React بتستخدمه تعرف أي عنصر اتغير أو اتحذف. من غيره بيعيد رسم كل القايمة، والحالة بتتلخبط في الفورمات والترتيب.' },
+   { type: 'code', code: '{items.map((item) => (\n <Row key={item.id} item={item} />\n))}', caption: 'key من بيانات فريدة' },
+   { type: 'p', text: 'متستخدمش الاندكس كـ key لو القايمة بتتغير (إضافة أو حذف أو ترتيب). الاندكس بيتبع مكان العنصر، مش العنصر نفسه.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو React طلعت تحذير عن key، متتجاهلهوش. غالبًا هتلاقي مشكلة في الترتيب بعدين.' },
+   { type: 'cheer', text: 'بقيت تعرض أي قايمة صح. key تفصيلة صغيرة بتمنع أخطاء كبيرة.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'اعرض قايمة.',
+   steps: [
+    'ضيف عنصر تالت للمصفوفة.',
+    'غيّر key ليكون id فريد.',
+    'شغّل وشوف القايمة.',
+   ],
+   hint: 'لو ظهر تحذير key، العنصر الجذر في map مش عليه key.',
+  },
+  next: { title: 'useState: حالة المكوّن', state: 'open' },
+ },
+
+ 'react-9': {
+  id: 'react-9',
+  kicker: 'React · الدرس 09',
+  title: 'useState: حالة المكوّن',
+  lead: 'الحالة هي الذاكرة اللي بتخلي المكوّن يتغير. أول هوك هتستخدمه كل يوم.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n const { useState } = React;\n function Counter() {\n  const [count, setCount] = useState(0);\n  return (\n   <div>\n    <p>Count: {count}</p>\n    <button onClick={() => setCount(count + 1)}>+1</button>\n    <button onClick={() => setCount(0)}>Reset</button>\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: '<code>const [value, setValue] = useState(initial)</code>. القيمة بتفضل محفوظة بين الرسمات، ولما تستدعي setValue، المكوّن بيرسم تاني بالقيمة الجديدة.' },
+   { type: 'code', code: 'const [items, setItems] = useState([]);\n\nsetItems([...items, newItem]);     // add\nsetItems(items.filter((i) => i.id !== id)); // remove', caption: 'تعديل الحالة بدون تغيير الأصل' },
+   { type: 'list', items: [
+    'متعدّلش الحالة مباشرة: <code>items.push(x)</code> مش هيعيد الرسم.',
+    'اعمل نسخة جديدة دائمًا: spread أو filter أو map.',
+    'لو التحديث بيعتمد على القيمة السابقة، استخدم الدالة: <code>setCount(c =&gt; c + 1)</code>.',
+    'الحالة بتتخزن لكل نسخة من المكوّن على حدة.',
+   ] },
+   { type: 'tip', label: 'ملاحظة', text: 'لو الشاشة مش بتتغير بعد التعديل، غالبًا بتعدّل المصفوفة أو الكائن في مكانه. اعمل نسخة جديدة.' },
+   { type: 'cheer', text: 'بقى المكوّن بيتفاعل. useState هو أول هوك وهتستخدمه أكتر من أي حاجة.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب الحالة.',
+   steps: [
+    'ضيف زر ينقص واحد.',
+    'غيّر القيمة الابتدائية.',
+    'جرّب setCount(count + 1) مرتين في نفس المعالج وشوف النتيجة.',
+   ],
+   hint: 'لو النقص طلع زيادة، استخدم الصيغة الدالة: <code>setCount(c =&gt; c - 1)</code>.',
+  },
+  next: { title: 'رفع الحالة للأب', state: 'open' },
+ },
+
+ 'react-10': {
+  id: 'react-10',
+  kicker: 'React · الدرس 10',
+  title: 'رفع الحالة للأب',
+  lead: 'لما مكوّنين محتاجين نفس البيانات، الحالة تعيش في أقرب أب مشترك.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n const { useState } = React;\n function Input({ value, onChange }) {\n  return <input value={value} onChange={(e) => onChange(e.target.value)} />;\n }\n function Preview({ value }) {\n  return <p>Preview: {value}</p>;\n }\n function App() {\n  const [text, setText] = useState("");\n  return (\n   <div>\n    <Input value={text} onChange={setText} />\n    <Preview value={text} />\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'الحالة في الأب، والابن بياخد القيمة بـ prop ودالة التغيير بـ prop تاني. النمط ده اسمه «الحالة مرفوعة» (lifting state up).' },
+   { type: 'code', code: 'function App() {\n const [query, setQuery] = useState("");\n return (\n  <>\n   <Search value={query} onChange={setQuery} />\n   <Results query={query} />\n  </>\n );\n}', caption: 'مصدر واحد للحقيقة' },
+   { type: 'p', text: 'لو كل مكوّن عنده نسخة من نفس البيانات، هيحصل تناقض. مصدر واحد للحقيقة بيحل المشكلة دي من الأول.' },
+   { type: 'p', text: 'لو الحالة محتاجة توصل لمكونات بعيدة جدًا في الشجرة، Context هي الحل (باب 7). لكن الأول جرّب الرفع.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو الابن بيعدّل قيمة الأب وبيظهر تحذير، يبقى بتحاول تعدّل prop. لازم الأب يبعت دالة.' },
+   { type: 'cheer', text: 'بقيت تنظم مكان الحالة. ده أهم قرار في أي تطبيق React.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'ارفع الحالة.',
+   steps: [
+    'ضيف عداد لعدد الحروف تحت المعاينة.',
+    'ضيف زر يفضّي النص.',
+    'شغّل وجرّب.',
+   ],
+   hint: 'لو الزر مش بيفضي، الدالة بتغيّر نسخة محلية مش حالة الأب.',
+  },
+  next: { title: 'الفورم في React', state: 'open' },
+ },
+};

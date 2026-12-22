@@ -50,10 +50,10 @@ export default function Me() {
           <div className="bk-me">
             <span className="bk-rank-e" aria-hidden="true">{rank.e}</span>
             <strong>{rank.title}</strong>
-            <span className="bk-streak">🔥 {bank.me.streakDays}<small>{bank.me.streakDays === 1 ? 'يوم متواصل' : 'أيام متواصلة'}</small></span>
+            <span className="bk-streak">{bank.me.streakDays}<small>{bank.me.streakDays === 1 ? 'يوم متواصل' : 'أيام متواصلة'}</small></span>
             <div className="bk-prog">
               <div className="bk-xp"><span style={{ width: `${rank.progress}%` }} /></div>
-              <small>{bank.me.xp} نقطة{rank.next ? ` · فاضل ${rank.toNext} ونبقى ${rank.next.title} ${rank.next.e}` : ''}</small>
+              <small>{bank.me.xp} نقطة{rank.next ? ` - فاضل ${rank.toNext} ونبقى ${rank.next.title} ${rank.next.e}` : ''}</small>
             </div>
           </div>
           {attempted.length > 0 && (

@@ -72,7 +72,7 @@ export default function AudioSampling() {
         </label>
       </div>
       <p className="box">
-        كمية البيانات في الثانية: <b dir="ltr">{bitrate(file).toLocaleString('en')} bit</b> · في {file.seconds} ثانية: <b dir="ltr">{(bitrate(file) * file.seconds).toLocaleString('en')} bit</b>
+        كمية البيانات في الثانية: <b dir="ltr">{bitrate(file).toLocaleString('en')} bit</b> - في {file.seconds} ثانية: <b dir="ltr">{(bitrate(file) * file.seconds).toLocaleString('en')} bit</b>
       </p>
       <p className="muted">كمية البيانات (bit) في الثانية = تردد أخذ العينات × عمق bit الكمي × عدد القنوات.</p>
     </div>

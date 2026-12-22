@@ -1,0 +1,301 @@
+// شروح دروس React: الدروس 21 لحد 30.
+
+const SETUP = '<div id="root"></div>\n<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>\n<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>\n<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n';
+
+export const reactBodies3 = {
+ 'react-21': {
+  id: 'react-21',
+  kicker: 'React · الدرس 21',
+  title: 'React Router: الأساسيات',
+  lead: 'تطبيق React صفحة واحدة، والتنقل بيتحكم فيه Router من غير ريفريش.',
+  minutes: 12,
+  starterCode: '<div id="root"></div>\n<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>\n<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>\n<script src="https://unpkg.com/react-router-dom@6/dist/umd/react-router-dom.production.min.js"></script>\n<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n<script type="text/babel">\n const { BrowserRouter, Routes, Route, Link } = ReactRouterDOM;\n const Home = () => <p>Home page</p>;\n const About = () => <p>About page</p>;\n function App() {\n  return (\n   <BrowserRouter>\n    <nav><Link to="/">Home</Link> | <Link to="/about">About</Link></nav>\n    <Routes>\n     <Route path="/" element={<Home />} />\n     <Route path="/about" element={<About />} />\n    </Routes>\n   </BrowserRouter>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: '<code>BrowserRouter</code> بيغلّف التطبيق، و<code>Routes</code> بيحتوي المسارات، وكل <code>Route</code> بيربط مسار بمكوّن.' },
+   { type: 'code', code: '<Routes>\n <Route path="/" element={<Home />} />\n <Route path="/lessons" element={<Lessons />} />\n <Route path="/lessons/:id" element={<LessonDetail />} />\n <Route path="*" element={<NotFound />} />\n</Routes>', caption: 'خريطة المسارات' },
+   { type: 'p', text: 'التنقل بـ <code>Link</code> أو <code>NavLink</code>، مش <code>a</code>. الوسم a بيعمل ريفريش كامل ويضيّع حالة التطبيق.' },
+   { type: 'p', text: 'المسار <code>*</code> للصفحة غير الموجودة. من غيره، أي رابط غلط هيطلع صفحة فاضية.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو الصفحة فاضية عند فتح رابط مباشر، السيرفر لازم يرجّع index.html لكل المسارات (SPA fallback).' },
+   { type: 'cheer', text: 'بقى تطبيقك فيه صفحات وتنقل. ده شكل التطبيقات الحقيقية.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'ضيف مسار.',
+   steps: [
+    'ضيف صفحة <code>Contact</code> ومسار لها.',
+    'ضيف لينك في النافبار.',
+    'ضيف مسار * لصفحة غير موجودة، وبعدين شغّل.',
+   ],
+   hint: 'لو اللينك بيعمل ريفريش، يبقى مستخدم a بدل Link.',
+  },
+  next: { title: 'المسارات الديناميكية', state: 'open' },
+ },
+
+ 'react-22': {
+  id: 'react-22',
+  kicker: 'React · الدرس 22',
+  title: 'المسارات الديناميكية',
+  lead: 'صفحة تفاصيل واحدة لكل عنصر، بالمعرّف في الرابط.',
+  minutes: 12,
+  starterCode: '<div id="root"></div>\n<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>\n<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>\n<script src="https://unpkg.com/react-router-dom@6/dist/umd/react-router-dom.production.min.js"></script>\n<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n<script type="text/babel">\n const { BrowserRouter, Routes, Route, Link, useParams } = ReactRouterDOM;\n const lessons = { "html-1": "HTML basics", "css-1": "CSS basics" };\n function Detail() {\n  const { id } = useParams();\n  return <h2>{lessons[id] || "Not found"}</h2>;\n }\n function List() {\n  return (\n   <ul>{Object.entries(lessons).map(([id, title]) => (\n    <li key={id}><Link to={`/lesson/${id}`}>{title}</Link></li>\n   ))}</ul>\n  );\n }\n function App() {\n  return (\n   <BrowserRouter>\n    <Routes>\n     <Route path="/" element={<List />} />\n     <Route path="/lesson/:id" element={<Detail />} />\n    </Routes>\n   </BrowserRouter>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'الجزء اللي بيبدأ بنقطتين في المسار (<code>:id</code>) بيتقرا بـ <code>useParams()</code>. كده صفحة واحدة بتخدم كل العناصر.' },
+   { type: 'code', code: 'const { id } = useParams();\nconst lesson = lessons.find((l) => l.slug === id);\nif (!lesson) return <NotFound />;', caption: 'قراءة المعرّف والتحقق منه' },
+   { type: 'p', text: 'دايمًا تعامل مع حالة «العنصر مش موجود». الرابط ممكن يكون قديم أو مكتوب غلط.' },
+   { type: 'p', text: 'لو محتاج تجيب بيانات العنصر من API، التأثير بيعتمد على <code>id</code>، فلما المسار يتغير لازم الطلب يتنفذ تاني: <code>useEffect(..., [id])</code>.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو الصفحة مش بتتحدث وانت بتتنقل بين عناصر، التبعية <code>id</code> ناقصة في التأثير.' },
+   { type: 'cheer', text: 'بقى عندك صفحة تفاصيل ديناميكية. ده نمط كل متجر وكل مدونة.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب المسار الديناميكي.',
+   steps: [
+    'ضيف عنصر تالت للبيانات.',
+    'اعرض رسالة لو المعرّف مش موجود.',
+    'شغّل وتنقل بين العناصر.',
+   ],
+   hint: 'لو العنوان مش بيتغير، المكوّن مش بيقرا id من useParams.',
+  },
+  next: { title: 'الروابط النشطة والتنقل البرمجي', state: 'open' },
+ },
+
+ 'react-23': {
+  id: 'react-23',
+  kicker: 'React · الدرس 23',
+  title: 'الروابط النشطة والتنقل البرمجي',
+  lead: 'NavLink بيعرف الصفحة الحالية، useNavigate بينقلك من الكود.',
+  minutes: 11,
+  starterCode: '<div id="root"></div>\n<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>\n<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>\n<script src="https://unpkg.com/react-router-dom@6/dist/umd/react-router-dom.production.min.js"></script>\n<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n<script type="text/babel">\n const { BrowserRouter, Routes, Route, NavLink, useNavigate } = ReactRouterDOM;\n function Home() {\n  const navigate = useNavigate();\n  return <button onClick={() => navigate("/about")}>Go to about</button>;\n }\n const About = () => <p>About</p>;\n function App() {\n  return (\n   <BrowserRouter>\n    <nav>\n     <NavLink to="/" className={({ isActive }) => isActive ? "active" : ""}>Home</NavLink>\n    </nav>\n    <Routes>\n     <Route path="/" element={<Home />} />\n     <Route path="/about" element={<About />} />\n    </Routes>\n   </BrowserRouter>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: '<code>NavLink</code> بيديك حالة <code>isActive</code> عشان تنسّق اللينك الحالي. و<code>useNavigate</code> بترجع دالة بتنقلك من الكود.' },
+   { type: 'code', code: 'const navigate = useNavigate();\n\nfunction onSubmit() {\n save();\n navigate("/lessons");\n}', caption: 'تنقل بعد عملية ناجحة' },
+   { type: 'p', text: 'لو محتاج ترجع للصفحة السابقة، <code>navigate(-1)</code>. ولو محتاج تمرر حالة مع التنقل، <code>navigate("/x", { state: {...} })</code> و<code>useLocation</code>.' },
+   { type: 'p', text: 'متحطش منطق تنقل جوه الرسم مباشرة. التنقل نتيجة حدث أو عملية، مش جزء من العرض.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو التنقل مش شغال جوه معالج، اتأكد إنك جوه Router. useNavigate بره Router بيرمي خطأ.' },
+   { type: 'cheer', text: 'بقيت تتحكم في التنقل زي التطبيقات الكبيرة.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب التنقل.',
+   steps: [
+    'ضيف زر يرجع للصفحة السابقة.',
+    'نسّق اللينك النشط بلون.',
+    'شغّل وتنقل.',
+   ],
+   hint: 'لو isActive مش شغال، استخدم الدالة مش كلاس ثابت.',
+  },
+  next: { title: 'حماية المسارات', state: 'open' },
+ },
+
+ 'react-24': {
+  id: 'react-24',
+  kicker: 'React · الدرس 24',
+  title: 'حماية المسارات',
+  lead: 'صفحات محتاجة تسجيل دخول: إما تعرضها، أو تحوّل المستخدم.',
+  minutes: 12,
+  starterCode: '<div id="root"></div>\n<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>\n<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>\n<script src="https://unpkg.com/react-router-dom@6/dist/umd/react-router-dom.production.min.js"></script>\n<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n<script type="text/babel">\n const { BrowserRouter, Routes, Route, Navigate } = ReactRouterDOM;\n function RequireAuth({ user, children }) {\n  if (!user) return <Navigate to="/login" replace />;\n  return children;\n }\n const Dashboard = () => <p>Dashboard</p>;\n const Login = () => <p>Login page</p>;\n function App() {\n  const user = null; // جرّب تحطها "ahmed"\n  return (\n   <BrowserRouter>\n    <Routes>\n     <Route path="/login" element={<Login />} />\n     <Route path="/dashboard" element={<RequireAuth user={user}><Dashboard /></RequireAuth>} />\n    </Routes>\n   </BrowserRouter>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'الحماية على الواجهة تجربة استخدام، مش أمان. البيانات الحقيقية لازم تكون محمية على السيرفر. الواجهة بتخفي الصفحة، والسيرفر بيرفض الطلب.' },
+   { type: 'code', code: 'function RequireAuth({ children }) {\n const { user, loading } = useAuth();\n if (loading) return <Spinner />;\n if (!user) return <Navigate to="/login" replace />;\n return children;\n}', caption: 'مكوّن حماية' },
+   { type: 'list', items: [
+    'اعرض Spinner وانت بتتحقق من الجلسة، مش تحويل فوري.',
+    '<code>replace</code> بيمنع الرجوع للصفحة المحمية بزر Back.',
+    'بعد الدخول، رجّع المستخدم للصفحة اللي كان عايزها.',
+    'التوكن مكانه مش في localStorage لو فيه خيار أأمن (كوكي HttpOnly).',
+   ] },
+   { type: 'tip', label: 'ملاحظة', text: 'لو الصفحة بتعمل ريفريش وتحوّل للوجين كل مرة، يبقى حالة المستخدم مش متخزنة أو بتقرا بعد الرسم.' },
+   { type: 'cheer', text: 'بقيت تحمي الصفحات بشكل صح، وعرفت حدود الحماية في الواجهة.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب الحماية.',
+   steps: [
+    'جرّب user بقيمة وشوف الصفحة ظهرت.',
+    'ارجعها null وشوف التحويل.',
+    'ضيف حالة تحميل قبل التحقق.',
+   ],
+   hint: 'لو التحويل بيحصل قبل ما الجلسة تتحقق، هتحوّل مستخدم مسجل للوجين بالغلط.',
+  },
+  next: { title: 'Context API', state: 'open' },
+ },
+
+ 'react-25': {
+  id: 'react-25',
+  kicker: 'React · الدرس 25',
+  title: 'Context API',
+  lead: 'لما الحالة محتاجة توصل لمكونات كتير في مستويات مختلفة، من غير تمرير props.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n const { createContext, useContext, useState } = React;\n const ThemeContext = createContext(null);\n function Button() {\n  const { theme, toggle } = useContext(ThemeContext);\n  return <button onClick={toggle}>Theme: {theme}</button>;\n }\n function App() {\n  const [theme, setTheme] = useState("light");\n  const toggle = () => setTheme((t) => (t === "light" ? "dark" : "light"));\n  return (\n   <ThemeContext.Provider value={{ theme, toggle }}>\n    <Button />\n   </ThemeContext.Provider>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'Context بيوصل قيمة لكل المكونات اللي تحته من غير ما تمررها في كل مستوى. مناسب للثيم، المستخدم الحالي، اللغة، السلة.' },
+   { type: 'code', code: 'const CartContext = createContext(null);\n\nexport function useCart() {\n const ctx = useContext(CartContext);\n if (!ctx) throw new Error("useCart must be used inside CartProvider");\n return ctx;\n}', caption: 'هوك للاستخدام الآمن' },
+   { type: 'p', text: 'متستخدمش Context لكل حاجة. لو القيمة بتستخدمها مكونات قليلة قريبة، تمرير props أوضح وأسرع.' },
+   { type: 'p', text: 'كل تغيير في قيمة Context بيعيد رسم كل المستهلكين. لو القيمة كائن بيتغير كثير، قسّمها لأكتر من Context.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو useContext رجّع null، المكوّن بره الـ Provider. لُف الشجرة كلها بالـ Provider في مكان عالي.' },
+   { type: 'cheer', text: 'بقيت تشارك حالة عامة. ده اللي بيخلي السلة والثيم شغالين في كل مكان.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب Context.',
+   steps: [
+    'ضيف مكوّن تاني بيستخدم نفس الـ Context.',
+    'ضيف قيمة جديدة للكائن.',
+    'شغّل وجرّب التبديل.',
+   ],
+   hint: 'لو القيمة مش بتتحدث، الـ Provider بياخد قيمة ثابتة مش من الحالة.',
+  },
+  next: { title: 'useReducer', state: 'open' },
+ },
+
+ 'react-26': {
+  id: 'react-26',
+  kicker: 'React · الدرس 26',
+  title: 'useReducer',
+  lead: 'لما الحالة بقت معقدة وبتتغير بأفعال مختلفة، reducer بيبقى أوضح.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n const { useReducer } = React;\n function reducer(state, action) {\n  switch (action.type) {\n   case "add": return { count: state.count + 1 };\n   case "reset": return { count: 0 };\n   default: return state;\n  }\n }\n function App() {\n  const [state, dispatch] = useReducer(reducer, { count: 0 });\n  return (\n   <div>\n    <p>{state.count}</p>\n    <button onClick={() => dispatch({ type: "add" })}>+1</button>\n    <button onClick={() => dispatch({ type: "reset" })}>Reset</button>\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: '<code>useReducer(reducer, initialState)</code> بيرجع الحالة ودالة <code>dispatch</code>. الـ reducer دالة نقية: بتاخد الحالة والفعل وترجع الحالة الجديدة.' },
+   { type: 'code', code: 'function cartReducer(state, action) {\n switch (action.type) {\n  case "add": return { ...state, items: [...state.items, action.item] };\n  case "remove": return { ...state, items: state.items.filter((i) => i.id !== action.id) };\n  case "clear": return { items: [] };\n  default: return state;\n }\n}', caption: 'حالة السلة كاملة في مكان واحد' },
+   { type: 'p', text: 'امتى تستخدمه؟ لما الحالة ليها أفعال متعددة، أو التحديث بيعتمد على تفاصيل الحالة السابقة، أو عايز تسجّل الأفعال.' },
+   { type: 'p', text: 'الفايدة الكبيرة: كل التغييرات في دالة واحدة نقية تقدر تختبرها لوحدها من غير واجهة.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو الـ reducer بيعدّل الحالة في مكانها (push)، React مش هتعيد الرسم. رجّع كائن جديد دايمًا.' },
+   { type: 'cheer', text: 'بقيت تنظم الحالة المعقدة. ده أسلوب Redux نفس المبدأ.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب reducer.',
+   steps: [
+    'ضيف فعل ينقص واحد.',
+    'ضيف فعل يحدد قيمة.',
+    'شغّل وجرّب كل الأفعال.',
+   ],
+   hint: 'لو الحالة مش بتتحدث، الـ reducer بيرجع نفس الكائن أو فعل مش معروف.',
+  },
+  next: { title: 'useRef', state: 'open' },
+ },
+
+ 'react-27': {
+  id: 'react-27',
+  kicker: 'React · الدرس 27',
+  title: 'useRef',
+  lead: 'قيمة بتفضل محفوظة بين الرسمات من غير ما تسبب رسم، أو إشارة لعنصر DOM.',
+  minutes: 11,
+  starterCode: SETUP + '<script type="text/babel">\n const { useRef, useState } = React;\n function App() {\n  const inputRef = useRef(null);\n  const renders = useRef(0);\n  const [text, setText] = useState("");\n  renders.current += 1;\n  return (\n   <div>\n    <input ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} />\n    <button onClick={() => inputRef.current.focus()}>Focus</button>\n    <p>renders: {renders.current}</p>\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: '<code>useRef(initial)</code> بيرجع كائن فيه <code>current</code>. تغيير current مش بيعيد رسم المكوّن، وده الفرق عن useState.' },
+   { type: 'code', code: 'const inputRef = useRef(null);\nuseEffect(() => { inputRef.current.focus(); }, []);\n\n<input ref={inputRef} />', caption: 'تركيز على حقل عند الفتح' },
+   { type: 'list', items: [
+    'الوصول لعنصر DOM: focus، scrollIntoView، تشغيل فيديو.',
+    'حفظ قيمة بين الرسمات: عدّاد، مؤقت، القيمة السابقة.',
+    'الاحتفاظ بمرجع دالة ثابت.',
+   ] },
+   { type: 'p', text: 'متعتمدش على ref لتخزين حالة الواجهة. لو الشاشة لازم تتغير، الحالة هي الأداة الصح.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو ref.current فاضي، العنصر لسه مش متركب وقت التنفيذ. استخدمه جوه useEffect أو معالج حدث.' },
+   { type: 'cheer', text: 'بقيت توصل للـ DOM وتخزن قيم من غير رسم زيادة.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب ref.',
+   steps: [
+    'ضيف زر يفضّي الحقل ويركز عليه.',
+    'استخدم ref لعدّ مرات الرسم.',
+    'شغّل وقارن مع useState.',
+   ],
+   hint: 'لو ref.current مش متغير، الـ ref مش متوصل بالعنصر.',
+  },
+  next: { title: 'useMemo، useCallback', state: 'open' },
+ },
+
+ 'react-28': {
+  id: 'react-28',
+  kicker: 'React · الدرس 28',
+  title: 'useMemo، useCallback',
+  lead: 'أدوات تحسين أداء. بس متستخدمهاش قبل ما يكون فيه مشكلة فعلية.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n const { useState, useMemo } = React;\n function App() {\n  const [n, setN] = useState(10);\n  const [other, setOther] = useState(0);\n  const squares = useMemo(() => {\n   return Array.from({ length: n }, (_, i) => i * i);\n  }, [n]);\n  return (\n   <div>\n    <button onClick={() => setOther(other + 1)}>other: {other}</button>\n    <p>{squares.join(", ")}</p>\n   </div>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: '<code>useMemo</code> بتحفظ نتيجة حساب غالي وبتعيده لما التبعيات تتغير. <code>useCallback</code> بتحفظ تعريف دالة، مفيدة لما تمررها لمكوّن محسّن.' },
+   { type: 'code', code: 'const sorted = useMemo(() => [...items].sort(byPrice), [items]);\nconst handleClick = useCallback(() => save(id), [id]);', caption: 'حساب محفوظ ودالة ثابتة' },
+   { type: 'p', text: 'القاعدة: قِس الأول. لو الصفحة سريعة، متضيفش useMemo. الاستخدام العشوائي بيزوّد تعقيد الكود من غير مكسب.' },
+   { type: 'list', items: [
+    'استخدمها مع قوايم كبيرة أو حسابات تقيلة.',
+    'التبعيات لازم تكون كاملة، وإلا القيمة هتفضل قديمة.',
+    'React.memo للمكونات اللي بتعيد الرسم بلا داعي.',
+   ] },
+   { type: 'tip', label: 'ملاحظة', text: 'لو القيمة المحفوظة مش بتتحدث، التبعية ناقصة. ده أخطر خطأ في useMemo.' },
+   { type: 'cheer', text: 'بقيت تعرف أدوات الأداء ومتى تستخدمها. التمييز ده أهم من الأداة.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'جرّب الحفظ.',
+   steps: [
+    'شيل useMemo وشوف الفرق.',
+    'رجّعها واختبر تغيير التبعية.',
+    'شغّل وقارن.',
+   ],
+   hint: 'لو النتيجة مش بتتحدث مع تغيير n، التبعية مش موجودة.',
+  },
+  next: { title: 'فورم متعدد الحقول', state: 'open' },
+ },
+
+ 'react-29': {
+  id: 'react-29',
+  kicker: 'React · الدرس 29',
+  title: 'فورم متعدد الحقول',
+  lead: 'حالة واحدة للفورم كله، وتحديث بحقل واحد. الكود بيبقى قصير.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n const { useState } = React;\n function App() {\n  const [form, setForm] = useState({ name: "", email: "", city: "cairo" });\n  const change = (e) => {\n   const { name, value } = e.target;\n   setForm((f) => ({ ...f, [name]: value }));\n  };\n  return (\n   <form onSubmit={(e) => { e.preventDefault(); alert(JSON.stringify(form)); }}>\n    <input name="name" value={form.name} onChange={change} placeholder="Name" />\n    <input name="email" value={form.email} onChange={change} placeholder="Email" />\n    <select name="city" value={form.city} onChange={change}>\n     <option value="cairo">Cairo</option>\n     <option value="giza">Giza</option>\n    </select>\n    <button>Send</button>\n   </form>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'معالج واحد لكل الحقول: بتقرا <code>name</code> و<code>value</code> من الحدث وبتحدّث الحقل ده بس في الحالة.' },
+   { type: 'code', code: 'const change = (e) => {\n const { name, value, type, checked } = e.target;\n setForm((f) => ({ ...f, [name]: type === "checkbox" ? checked : value }));\n};', caption: 'يعمل مع checkbox كمان' },
+   { type: 'p', text: 'كل حقل لازم يكون عنده <code>name</code> مطابق لمفتاح في الحالة. ده اللي بيخلي المعالج الواحد يشتغل مع الكل.' },
+   { type: 'p', text: 'لو الحقول كتيرة أو معقدة، مكتبة زي React Hook Form بتوفر أداء أفضل وكود أقل، لكن الأساس هو اللي في الدرس ده.' },
+   { type: 'tip', label: 'ملاحظة', text: 'لو حقل مش بيقبل كتابة، <code>name</code> غلط أو <code>value</code> مش مرتبط بالحالة.' },
+   { type: 'cheer', text: 'بقيت تتحكم في فورم كامل بحالة واحدة. ده الكود اللي هتكتبه كل يوم.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'وسّع الفورم.',
+   steps: [
+    'ضيف حقل موبايل.',
+    'ضيف checkbox واتعامل معه.',
+    'اعرض الحالة كاملة قبل الإرسال.',
+   ],
+   hint: 'لو checkbox بيرجع نص، لازم تستخدم checked مش value.',
+  },
+  next: { title: 'التحقق ورسائل الخطأ', state: 'open' },
+ },
+
+ 'react-30': {
+  id: 'react-30',
+  kicker: 'React · الدرس 30',
+  title: 'التحقق ورسائل الخطأ',
+  lead: 'تحقق واضح: رسالة جانب الحقل، ومنع الإرسال، وحالة زر مفهومة.',
+  minutes: 12,
+  starterCode: SETUP + '<script type="text/babel">\n const { useState } = React;\n function App() {\n  const [email, setEmail] = useState("");\n  const [touched, setTouched] = useState(false);\n  const invalid = touched && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email);\n  return (\n   <form onSubmit={(e) => { e.preventDefault(); setTouched(true); }}>\n    <label>Email</label>\n    <input value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} />\n    {invalid && <p style={{ color: "#b3261e" }}>اكتب بريد إلكتروني صحيح</p>}\n    <button disabled={invalid || !email}>Send</button>\n   </form>\n  );\n }\n ReactDOM.createRoot(document.getElementById("root")).render(<App />);\n</script>\n',
+  blocks: [
+   { type: 'p', text: 'التحقق الفوري مع أول تحميل بيزعج المستخدم. الحل: اعرض الخطأ بعد ما الحقل يتلمس (blur) أو بعد أول محاولة إرسال.' },
+   { type: 'code', code: 'const errors = {};\nif (!form.email) errors.email = "البريد مطلوب";\nelse if (!EMAIL_RE.test(form.email)) errors.email = "البريد غير صحيح";', caption: 'أخطاء ككائن واحد' },
+   { type: 'list', items: [
+    'رسالة تقول المطلوب، مش «خطأ».',
+    'حد الحقل الغلط بلون، وليس اللون فقط (للوصولية).',
+    'زرار الإرسال يتعطّل أو يفضل شغال مع منع الإرسال — الاتنين مقبولين لو الرسالة واضحة.',
+    'التحقق النهائي على السيرفر.',
+   ] },
+   { type: 'tip', label: 'ملاحظة', text: 'لو الرسالة بتظهر وبتختفي بسرعة، بتتحقق من قيمة مش من الحالة. تأكد إنك بتقرا الحالة.' },
+   { type: 'cheer', text: 'بقيت تعمل فورم بيشرح للمستخدم إيه المطلوب. ده الفرق في التجربة.' },
+  ],
+  exercise: {
+   title: 'تمرين الدرس',
+   intro: 'ضيف تحقق.',
+   steps: [
+    'ضيف حقل كلمة سر بحد أدنى 8.',
+    'اعرض رسالتين منفصلتين.',
+    'عطّل الزر لحد ما البيانات صح.',
+   ],
+   hint: 'لو الزر دايماً معطّل، الشرط بيحسب غلط. اطبع القيم في الكونسول.',
+  },
+  next: { title: 'رفع الملفات', state: 'open' },
+ },
+};
